@@ -1,8 +1,8 @@
 # Tools-Actions
 
-**Tools-Actions** is a collection of tools that run directly inside [Streamer.bot](https://streamer.bot/). Schedule chat messages across platforms or find a Twitch channel to raid without running another app.
+**Tools-Actions** is a collection of tools and actions that run directly inside [Streamer.bot](https://streamer.bot/). Schedule chat messages, announce Twitch ad breaks or find a channel to raid without running another app.
 
-Each tool opens in its own window. Install just the tools you need and share one copy of **StreamToolsHost** between them.
+The windowed tools share one copy of **StreamToolsHost**. Standalone actions need only a Streamer.bot import.
 
 **[Download the latest release](https://github.com/hitmanptz/Tools-Actions/releases/latest)** · [Installation guide](INSTALL.md) · [Documentation](https://hitmanptz.github.io/Tools-Actions/)
 
@@ -15,9 +15,15 @@ Each tool opens in its own window. Install just the tools you need and share one
 
 ---
 
+## Standalone Actions
+
+- **[Ad Notifications](AdNotification/README.md)** – Announce a Twitch ad break in chat, wait for its reported duration and welcome viewers back. [Import the action](https://hitmanptz.github.io/Tools-Actions/#ad-notifications) without installing any DLLs.
+
+---
+
 ## Installation
 
-Everything you need is under **Assets** on the [latest release page](https://github.com/hitmanptz/Tools-Actions/releases/latest). No coding, source download or build required.
+For **Advanced Timers** and **Raid Helper**, get the files under **Assets** on the [latest release page](https://github.com/hitmanptz/Tools-Actions/releases/latest). No coding, source download or build required.
 
 1. Download `StreamToolsHost.dll` once, plus the `.dll` and `.sb` files for each tool you want.
 2. Close Streamer.bot and copy the DLLs into its `dlls` folder.

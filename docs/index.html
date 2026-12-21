@@ -45,6 +45,10 @@
           <a class="nav-link" href="#raids">Raid Helper</a>
         </div>
         <div class="nav-group">
+          <div class="nav-group-title">Standalone actions</div>
+          <a class="nav-link" href="#ad-notifications">Ad Notifications</a>
+        </div>
+        <div class="nav-group">
           <div class="nav-group-title">Developer guide</div>
           <a class="nav-link" href="#host">StreamToolsHost</a>
           <a class="nav-link" href="#create">Create a module</a>
@@ -63,10 +67,10 @@
       <section id="intro">
         <div class="breadcrumbs">Get started <span class="sep">/</span> <span class="current">Introduction</span></div>
         <h1 class="page-title">Tools for Streamer.bot</h1>
-        <p class="page-lead">Schedule chat messages, choose a Twitch raid target or build your own desktop tool. Each module runs inside Streamer.bot and opens its own window. Install only the ones you want.</p>
+        <p class="page-lead">Schedule chat messages, announce Twitch ad breaks or choose a raid target. Install just the tools and actions you want inside Streamer.bot.</p>
         <div class="callout tip">
           <div class="callout-title">// Ready to install?</div>
-          <p><a href="https://github.com/hitmanptz/Tools-Actions/releases/latest"><strong>Download the latest release &rarr;</strong></a> All required files are under <strong>Assets</strong>. Follow the <a href="#install">installation guide</a> to pick the right files. No coding or build tools required.</p>
+          <p><a href="https://github.com/hitmanptz/Tools-Actions/releases/latest"><strong>Download the latest release &rarr;</strong></a> Follow the <a href="#install">installation guide</a> to pick the right files. No coding or build tools required.</p>
         </div>
         <div class="card-grid">
           <a class="cyber-card" href="#timers">
@@ -80,15 +84,17 @@
             <p class="card-desc">See who is live, compare raids sent and received, and start a raid by channel ID.</p>
           </a>
         </div>
+        <p><strong>Standalone action:</strong> <a href="#ad-notifications">Ad Notifications</a> posts to Twitch chat when an ad break starts and when its reported duration ends. No DLLs required.</p>
         <p>Building your own tool? Try the <a href="#create">working C# example</a> or read the <a href="../CONTRIBUTE.md">contributor guide</a>.</p>
         <h3 id="dependencies">Which DLLs do I need?</h3>
-        <p>Every install needs <code>StreamToolsHost.dll</code> plus <code>AdvancedTimers.dll</code>, <code>RaidHelper.dll</code> or both. <strong>StreamTools.dll is a different product.</strong> You only need it if you already use <a href="https://github.com/hitmanptz/StreamerBot-StreamTools">StreamTools</a> and want Raid Helper to read its history.</p>
+        <p>Windowed tools need <code>StreamToolsHost.dll</code> plus <code>AdvancedTimers.dll</code>, <code>RaidHelper.dll</code> or both. <strong>StreamTools.dll is a different product.</strong> You only need it if you already use <a href="https://github.com/hitmanptz/StreamerBot-StreamTools">StreamTools</a> and want Raid Helper to read its history.</p>
       </section>
 
       <section id="install">
         <h2>Installation &amp; setup</h2>
         <p>Use Streamer.bot 1.0+ on Windows with .NET Framework 4.8.1. For Kick, use a version with Kick support. Connect the broadcaster accounts you plan to use.</p>
         <h3 id="imports">Download files &amp; action imports</h3>
+        <p>Only installing <strong>Ad Notifications</strong>? Skip the DLL steps and <a href="#ad-notifications">import the standalone action</a>.</p>
         <p>Open <a href="https://github.com/hitmanptz/Tools-Actions/releases/latest">the latest release</a> and expand <strong>Assets</strong>, or use the direct links below. Skip the source code archives.</p>
         <p>First download <strong><a href="https://github.com/hitmanptz/Tools-Actions/releases/latest/download/StreamToolsHost.dll">StreamToolsHost.dll</a></strong> once. Then download the tool DLL and action import for each tool you want.</p>
         <div class="table-wrap"><table>
@@ -186,6 +192,21 @@
           </tbody>
         </table></div>
         <p>Use <strong>Raid Send</strong> rather than Raid Start. A cancelled raid should not count as a completed one.</p>
+      </section>
+
+      <section id="ad-notifications">
+        <h2>Ad Notifications</h2>
+        <p>This standalone Twitch action announces an ad break in chat and welcomes viewers back after the reported duration. It does not start ads. No StreamToolsHost, Advanced Timers or custom C# is needed.</p>
+        <h3 id="ad-install">Import the action</h3>
+        <ol>
+          <li>Download <code>ad-notifications.sb</code> from the <a href="https://github.com/hitmanptz/Tools-Actions/releases/latest">latest release</a>. If it isn't listed, open <a href="../AdNotification/ad-notifications.sb">the repository file</a> and choose <strong>Download raw file</strong>.</li>
+          <li>Connect your Twitch broadcaster account in Streamer.bot. Click <strong>Import</strong>, drag in the file and click <strong>Import</strong> again.</li>
+          <li>Find <strong>Ad Notifications &gt; Ad Start / End</strong> under <strong>Actions &amp; Queues &gt; Actions</strong>. The <strong>Twitch &gt; Ads &gt; Ad Run</strong> trigger is already enabled.</li>
+        </ol>
+        <a href="assets/ad-notifications.png"><img src="assets/ad-notifications.png" width="864" height="296" style="max-width:100%;height:auto" loading="lazy" alt="Streamer.bot showing Ad Start / End, the Twitch Ad Run trigger and two Twitch Message steps separated by a Delay"></a>
+        <h3 id="ad-messages">Timing &amp; custom messages</h3>
+        <p>For a 90-second break, the first <strong>Twitch Message</strong> displays <code>%adLength%s</code> as <strong>90s</strong>. The <strong>Delay</strong> waits <code>%adLengthMs%</code> (90,000 milliseconds), then the second <strong>Twitch Message</strong> welcomes viewers back. There is no separate end trigger.</p>
+        <p>Double-click either message to edit it. For example, try <code>Ad break! Back in %adLength% seconds.</code> Keep <code>%adLengthMs%</code> in the delay. Both messages use the bot account with broadcaster fallback.</p>
       </section>
 
       <section id="host">

@@ -2,7 +2,13 @@
 
 You'll need Streamer.bot 1.0 or later on Windows with .NET Framework 4.8.1. Connect the broadcaster accounts you want to use in Streamer.bot. For Kick, use a Streamer.bot version with Kick support.
 
-## 1. Download your files
+## Ad Notifications (standalone action)
+
+Download `ad-notifications.sb` from the [latest release](https://github.com/hitmanptz/Tools-Actions/releases/latest) or [the repository](AdNotification/ad-notifications.sb) using **Download raw file**. With Twitch connected, click **Import** in Streamer.bot, drag in the file and click **Import** again. The **Ad Start / End** action is ready to use.
+
+If this is the only action you want, **you're done**. No DLLs or references are needed. See [Ad Notifications](AdNotification/README.md) to customize the messages.
+
+## 1. Download Advanced Timers or Raid Helper
 
 Open the **[latest GitHub release](https://github.com/hitmanptz/Tools-Actions/releases/latest)** and expand **Assets**. The files are ready to use. Ignore the **Source code** archives. You don't need Visual Studio, an SDK or a terminal.
 
