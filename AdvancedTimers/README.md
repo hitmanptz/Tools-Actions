@@ -5,13 +5,13 @@ Streamer.bot timed action, a separate bot account, or an open editor.
 
 ## Install
 
-1. From the repository root, run `dotnet build AdvancedTimers/AdvancedTimers.csproj -c Release`.
-2. Copy `AdvancedTimers.dll` and one shared copy of `StreamToolsHost.dll` from
-   `AdvancedTimers/bin/Release/net481` into `<Streamer.bot>\dlls\`. Use
-   Streamer.bot's existing Newtonsoft.Json 13 assembly. Do not replace its files.
+1. Download `StreamToolsHost.dll`, `AdvancedTimers.dll` and `advanced-timers.sb`
+   from the [latest release](https://github.com/hitmanptz/Tools-Actions/releases/latest).
+2. With Streamer.bot closed, copy both DLLs into `<Streamer.bot>\dlls\`.
+   You only need one copy of the host. See the [installation guide](../INSTALL.md).
 3. In **Settings > C# Compile Settings > Common References**, add both tool and
    host DLLs. Use a Streamer.bot version with Kick support.
-4. In Streamer.bot, click **Import**, drag [advanced-timers.sb](actions/advanced-timers.sb)
+4. In Streamer.bot, click **Import**, drag the downloaded `advanced-timers.sb`
    into the import window, then click **Import**. This adds **Advanced Timers - Runtime**
    with all 12 triggers and **Advanced Timers - Open**.
 5. Run **Advanced Timers - Open** to manage your timers.

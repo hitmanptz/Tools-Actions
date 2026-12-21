@@ -3,7 +3,16 @@
 Shared WPF window hosting and themes for Streamer.bot 1.0+. The host has no
 launcher, module discovery, tool windows or actions of its own.
 
-## Build and install
+## Install
+
+Download `StreamToolsHost.dll` and the tools you want from the
+[latest release](https://github.com/hitmanptz/Tools-Actions/releases/latest).
+Follow the [installation guide](../INSTALL.md). The host has no `.sb` import of its own.
+
+## Build a tool with the host
+
+Use the [developer tutorial](https://hitmanptz.github.io/Tools-Actions/#create)
+to reference the downloaded DLL or build it from source.
 
 From the repository root, run `dotnet build StreamToolsHost/StreamToolsHost.csproj -c Release`.
 Reference `StreamToolsHost/bin/Release/net481/StreamToolsHost.dll` from each
