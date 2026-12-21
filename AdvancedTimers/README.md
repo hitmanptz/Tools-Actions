@@ -11,11 +11,21 @@ Streamer.bot timed action, a separate bot account, or an open editor.
    Streamer.bot's existing Newtonsoft.Json 13 assembly. Do not replace its files.
 3. In **Settings > C# Compile Settings > Common References**, add both tool and
    host DLLs. Use a Streamer.bot version with Kick support.
-4. Create **one** action named `Advanced Timers - Runtime`. Add **Core > C# >
+4. In Streamer.bot, click **Import**, drag [advanced-timers.sb](actions/advanced-timers.sb)
+   into the import window, then click **Import**. This adds **Advanced Timers - Runtime**
+   with all 12 triggers and **Advanced Timers - Open**.
+5. Run **Advanced Timers - Open** to manage your timers.
+
+### Manual setup (instead of importing)
+
+Skip this section if you imported the actions. Creating a second runtime would
+start another scheduler.
+
+1. Create **one** action named `Advanced Timers - Runtime`. Add **Core > C# >
    Execute C# Code**, use `CPHInline.cs` as its source, give it a name, and
    enable **Precompile on Application Start**. Compile and save. `Init()` starts
    the scheduler and `Dispose()` stops it. Do not duplicate this sub-action.
-5. Add the following triggers to that same action for each service you use:
+2. Add the following triggers to that same action for each service you use:
 
 | Service | Chat activity | Live status | Immediate transitions |
 | --- | --- | --- | --- |
@@ -23,7 +33,7 @@ Streamer.bot timed action, a separate bot account, or an open editor.
 | Kick | Chat Message | Present Viewers | Stream Online / Stream Offline |
 | YouTube | Message | Present Viewers | Broadcast Started / Broadcast Ended |
 
-6. Create a separate **Advanced Timers - Open** action with **Core > C# >
+3. Create a separate **Advanced Timers - Open** action with **Core > C# >
    Execute C# Method**. Select the runtime code and its `Open` method. Run this
    action to manage timers or bind it to a hotkey. No timer trigger is needed.
 
