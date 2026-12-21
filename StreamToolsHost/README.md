@@ -16,7 +16,7 @@ Add the host there too if inline code uses its API directly. A tool can instead
 expose a static `Open(Action<string> logError)` method and call the host itself:
 
 ```csharp
-StreamToolsHost.WindowHost.OpenWindow("unique-tool-id", () => new MyWindow(), logError);
+ToolsActions.Hosting.WindowHost.OpenWindow("unique-tool-id", () => new MyWindow(), logError);
 ```
 
 `MyWindow` belongs to the tool. In Streamer.bot's Execute C# Code action,
@@ -35,6 +35,6 @@ Neither DLL needs a compile-time reference to `CPH`.
   hosted windows. Auto samples Streamer.bot's colors with Windows fallbacks.
   The selection is stored in `<Streamer.bot>\Data\streamtools_host_theme.txt`.
   Register custom providers with `WindowHost.Theme.RegisterTheme(...)`.
-- `StreamToolsHost.Theming` exposes `UiFactory` and `ThemeKeys`. Derive from
+- `ToolsActions.Hosting.Theming` exposes `UiFactory` and `ThemeKeys`. Derive from
   `ThemedWindow` if you need theme resources during construction or in a child
   dialog. A plain `Window` receives its theme after the factory returns.

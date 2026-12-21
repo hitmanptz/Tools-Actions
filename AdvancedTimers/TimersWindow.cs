@@ -3,8 +3,8 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Threading;
-using StreamToolsHost.Theming;
-using static StreamToolsHost.Theming.UiFactory;
+using ToolsActions.Hosting.Theming;
+using static ToolsActions.Hosting.Theming.UiFactory;
 
 namespace AdvancedTimers
 {

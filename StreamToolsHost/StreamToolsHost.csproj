@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net481</TargetFramework>
+    <RootNamespace>ToolsActions.Hosting</RootNamespace>
     <LangVersion>7.3</LangVersion>
     <DebugType>embedded</DebugType>
     <!-- SourceLink does not accept this repository's SHA-256 revision IDs. -->
@@ -13,6 +14,6 @@
     <Reference Include="WindowsBase" />
     <Reference Include="System.Xaml" />
     <!-- Load raw XAML from the DLL, independent of Streamer.bot's application resources. -->
-    <EmbeddedResource Include="Theming/FluentStyles.xaml" LogicalName="StreamToolsHost.Theming.FluentStyles.xaml" />
+    <EmbeddedResource Include="Theming/FluentStyles.xaml" LogicalName="ToolsActions.Hosting.Theming.FluentStyles.xaml" />
   </ItemGroup>
 </Project>

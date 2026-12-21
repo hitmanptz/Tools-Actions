@@ -4,7 +4,7 @@ using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Media;
 
-namespace StreamToolsHost.Theming
+namespace ToolsActions.Hosting.Theming
 {
     /// <summary>
     /// Applies Windows 10/11 Desktop Window Manager (DWM) attributes so native window title bars,

@@ -1,4 +1,4 @@
-namespace StreamToolsHost.Theming
+namespace ToolsActions.Hosting.Theming
 {
     /// <summary>
     /// Well-known WPF resource keys populated by <see cref="ThemeEngine"/>.

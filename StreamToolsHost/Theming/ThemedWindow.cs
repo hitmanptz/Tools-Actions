@@ -1,6 +1,6 @@
 using System.Windows;
 
-namespace StreamToolsHost.Theming
+namespace ToolsActions.Hosting.Theming
 {
     /// <summary>
     /// Base WPF <see cref="Window"/> that automatically attaches <see cref="ThemeEngine.Instance"/>

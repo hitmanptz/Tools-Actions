@@ -3,7 +3,7 @@ using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Media;
 
-namespace StreamToolsHost.Theming
+namespace ToolsActions.Hosting.Theming
 {
     /// <summary>
     /// Ergonomic UI factory helpers for module authors. Every element created here binds

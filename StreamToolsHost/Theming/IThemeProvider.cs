@@ -1,6 +1,6 @@
 using System;
 
-namespace StreamToolsHost.Theming
+namespace ToolsActions.Hosting.Theming
 {
     /// <summary>
     /// Contract for supplying a theme to <see cref="ThemeEngine"/>.

@@ -8,7 +8,7 @@ using System.Windows.Media;
 using System.Windows.Threading;
 using Microsoft.Win32;
 
-namespace StreamToolsHost.Theming
+namespace ToolsActions.Hosting.Theming
 {
     /// <summary>
     /// Central theme engine for StreamTools. Manages registered <see cref="IThemeProvider"/>s,
@@ -17,7 +17,7 @@ namespace StreamToolsHost.Theming
     /// </summary>
     public sealed class ThemeEngine
     {
-        private const string EmbeddedStylesResourceName = "StreamToolsHost.Theming.FluentStyles.xaml";
+        private const string EmbeddedStylesResourceName = "ToolsActions.Hosting.Theming.FluentStyles.xaml";
         private const string PreferenceFileName = "streamtools_host_theme.txt";
 
         private sealed class AttachedWindowEntry

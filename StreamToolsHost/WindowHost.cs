@@ -3,9 +3,9 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Windows;
 using System.Windows.Threading;
-using StreamToolsHost.Theming;
+using ToolsActions.Hosting.Theming;
 
-namespace StreamToolsHost
+namespace ToolsActions.Hosting
 {
     public static class WindowHost
     {

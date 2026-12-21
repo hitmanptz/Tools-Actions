@@ -1,4 +1,4 @@
-namespace StreamToolsHost.Theming
+namespace ToolsActions.Hosting.Theming
 {
     /// <summary>
     /// Built-in Fluent themes matched to Streamer.bot 1.0+ (WPF-UI neutral Dark and Light palettes).
