@@ -1,0 +1,86 @@
+name: Build, test and release
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: New release tag (e.g. v1.0.0)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Build and test all projects
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Validate release tag
+        if: github.event_name == 'workflow_dispatch'
+        shell: bash
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          if [[ ! $TAG =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Expected a tag like v1.0.0"
+            exit 1
+          fi
+          existing=$(git ls-remote --tags origin "refs/tags/$TAG")
+          if [[ -n $existing ]]; then
+            echo "::error::Tag $TAG already exists. Choose a new version."
+            exit 1
+          fi
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Build, test and stage assets
+        id: build
+        shell: bash
+        run: bash scripts/build.sh
+
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'workflow_dispatch'
+        with:
+          name: release-assets
+          path: ${{ steps.build.outputs.directory }}/
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    name: Publish GitHub release
+    if: github.event_name == 'workflow_dispatch'
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-assets
+          path: assets
+
+      - name: Create release with individual downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          gh release create "$TAG" assets/* --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" --title "Tools-Actions $TAG" \
+            --generate-notes --notes-file - <<'NOTES'
+          ## Installation
+
+          Close Streamer.bot. Put `StreamToolsHost.dll` and the module DLLs you want in `dlls/`.
+          Restart and add the DLLs under Settings > C# Compile Settings > Common References.
+          Use Import to load the matching actions:
+
+          - **Advanced Timers:** `AdvancedTimers.dll` and `advanced-timers.sb`.
+          - **Raid Helper:** `RaidHelper.dll` and **one** import: `raid-helper.sb` if StreamTools
+            already records raids, otherwise `raid-helper-full.sb`.
+          NOTES
