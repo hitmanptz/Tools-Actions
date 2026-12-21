@@ -10,7 +10,8 @@ uses the connected broadcaster account, not the chat bot account.
    `StreamToolsHost.dll` from `RaidHelper/bin/Release/net481/` in
    `<Streamer.bot>\dlls\`. Keep Streamer.bot's existing Newtonsoft.Json 13 assembly.
 3. Start Streamer.bot and add both DLLs to **Settings > C# Compile Settings >
-   Common References**. Connect Twitch with follower access
+   Common References**. Connect Twitch with access to followed channels
+   (`user:read:follows`), followers
    (`moderator:read:followers`) and permission to start raids (`channel:manage:raids`).
 4. Create **Raid Helper - Open** with **Core > C# > Execute C# Code**. Name the
    code `Raid Helper`, use [CPHInline.cs](CPHInline.cs), compile and save.
@@ -38,13 +39,18 @@ chat guest events are ignored. The two files are independent and never merged.
 
 ## Use
 
+- **Following** opens by default and shows channels you follow, live first,
+  with counts of raids sent and received.
 - **Followers** shows accounts that follow your channel, live first.
 - **Past raiders** shows accounts that have raided you and are not current
   followers. Counts in both views use Twitch IDs. **Sent** means you raided
   them; **Received** means they raided you.
-- Enter a channel name and press **Enter** or **Search live** to see up to 100
-  live Twitch search results. Your own channel is excluded.
-- **Refresh** reloads followers, history and live status. Live status is a
+- Type at least two characters and pause for 400 ms for up to eight live
+  suggestions. Click one or use the arrow keys and **Enter** to select it
+  without starting a raid. **Esc** dismisses suggestions.
+- Press **Enter** without a highlighted suggestion or click **Search live** to
+  see up to 100 live Twitch results. Your own channel is excluded.
+- **Refresh** reloads the current list or repeats the search. Live status is a
   snapshot. Large channels may take longer because Twitch limits requests to
   100 followers or stream IDs at a time.
 - Select a live row and click **Start raid**, or right-click the row and choose

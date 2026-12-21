@@ -92,6 +92,46 @@ namespace RaidHelper.Tests
         }
 
         [Fact]
+        public async Task FollowingUsesBroadcasterFieldsAndKeepsOnlyFollowedChannels()
+        {
+            var twitch = new TwitchClient("999", (path, _) =>
+            {
+                if (path.StartsWith("streams?"))
+                {
+                    Assert.Contains("&user_id=20", path);
+                    Assert.DoesNotContain("&user_id=30", path);
+                    return Task.FromResult(JObject.Parse("{data:[{user_id:'20',user_name:'Live'}]}"));
+                }
+                Assert.StartsWith("channels/followed?first=100&user_id=999", path);
+                return Task.FromResult(JObject.Parse(path.EndsWith("&after=more")
+                    ? "{data:[{broadcaster_id:'20',broadcaster_name:'Live'}]}"
+                    : "{data:[{broadcaster_id:'10',broadcaster_name:'Offline'}],pagination:{cursor:'more'}}"));
+            }, null);
+            var channels = await twitch.Directory(new List<RaidEvent>
+            {
+                new RaidEvent { UserId = "10", Direction = "outgoing" },
+                new RaidEvent { UserId = "20", Direction = "incoming" },
+                new RaidEvent { UserId = "30", Direction = "incoming" }
+            }, default, following: true);
+            Assert.Equal(new[] { "Live", "Offline" }, channels.Select(c => c.Name));
+            Assert.Equal(1, channels[0].Received);
+            Assert.Equal(1, channels[1].Sent);
+        }
+
+        [Fact]
+        public async Task SuggestionsAreLiveOnlyAndPrioritizeExactLogin()
+        {
+            var twitch = new TwitchClient("1", (path, _) =>
+            {
+                Assert.Contains("live_only=true&first=8&query=demo", path);
+                return Task.FromResult(JObject.Parse("{data:[{id:'2',is_live:true,broadcaster_login:'demonstration'}," +
+                    "{id:'3',is_live:false},{id:'4',is_live:true,broadcaster_login:'Demo'}]}"));
+            }, null);
+            var results = await twitch.Search("demo", default, suggest: true);
+            Assert.Equal(new[] { "4", "2" }, results.Select(c => c.Id));
+        }
+
+        [Fact]
         public async Task SearchFiltersSelfAndOfflineAndRaidRechecksBeforeCallingStreamerBot()
         {
             var started = new List<string>();

@@ -5,6 +5,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Data;
 using System.Windows.Input;
 using ToolsActions.Hosting.Theming;
@@ -19,18 +20,30 @@ namespace RaidHelper
         private readonly CancellationTokenSource lifetime = new CancellationTokenSource();
         private readonly DockPanel root = new DockPanel { Margin = new Thickness(22) };
         private readonly DataGrid grid = CreateDataGrid();
+        private readonly Button following = SecondaryButton("Following");
         private readonly Button followers = SecondaryButton("Followers");
         private readonly Button raiders = SecondaryButton("Past raiders");
         private readonly Button refresh = SecondaryButton("Refresh");
         private readonly Button search = SecondaryButton("Search live");
         private readonly Button raid = PrimaryButton("Start raid");
         private readonly TextBox query = new TextBox { MaxLength = 100, ToolTip = "Twitch channel name" };
+        private readonly ListBox suggestions = new ListBox { DisplayMemberPath = "Name", MaxHeight = 225 };
+        private readonly Popup popup = new Popup { Placement = PlacementMode.Bottom };
+        private CancellationTokenSource lookup;
         private readonly TextBlock status = StatusText();
         private readonly TextBlock source = StatusText();
-        private List<Channel> directory;
+        private sealed class DirectoryState
+        {
+            public List<Channel> Channels;
+            public string Error;
+            public bool Loading;
+        }
+
+        private readonly DirectoryState followed = new DirectoryState();
+        private readonly DirectoryState audience = new DirectoryState();
+        private DirectoryState ActiveDirectory => current == following ? followed : audience;
         private List<Channel> matches;
         private Button current;
-        private string directoryError;
         private string searchError;
         private bool starting;
 
@@ -44,7 +57,7 @@ namespace RaidHelper
             MinWidth = 650;
             MinHeight = 440;
             WindowStartupLocation = WindowStartupLocation.CenterScreen;
-            current = followers;
+            current = following;
 
             Content = root;
             var header = new StackPanel();
@@ -58,10 +71,15 @@ namespace RaidHelper
             search.Margin = new Thickness(10, 0, 0, 0);
             DockPanel.SetDock(search, Dock.Right);
             input.Children.Add(search);
+            popup.PlacementTarget = query;
+            popup.Child = suggestions;
+            input.Children.Add(popup);
             input.Children.Add(query);
             header.Children.Add(input);
             var views = new StackPanel { Orientation = Orientation.Horizontal };
+            following.Margin = new Thickness(0, 0, 8, 0);
             followers.Margin = new Thickness(0, 0, 8, 0);
+            views.Children.Add(following);
             views.Children.Add(followers);
             views.Children.Add(raiders);
             header.Children.Add(Line(refresh, views));
@@ -85,19 +103,33 @@ namespace RaidHelper
             grid.Columns.Add(TextColumn("Raids received", "Received", new DataGridLength(144)));
             root.Children.Add(grid);
 
-            followers.Click += (s, e) => ShowList(followers);
-            raiders.Click += (s, e) => ShowList(raiders);
-            refresh.Click += async (s, e) => await RefreshDirectory();
-            search.Click += async (s, e) => await Search();
-            query.KeyDown += async (s, e) =>
+            foreach (var tab in new[] { following, followers, raiders })
+                tab.Click += async (s, e) => await LoadView(tab);
+            refresh.Click += async (s, e) =>
             {
-                if (e.Key == Key.Enter && search.IsEnabled) await Search();
+                if (current == search) await Search();
+                else await LoadView(current, true);
+            };
+            search.Click += async (s, e) => await Search();
+            query.TextChanged += async (s, e) =>
+            {
+                if (query.IsKeyboardFocused) await Search(true);
+            };
+            query.PreviewKeyDown += QueryKeyDown;
+            query.LostKeyboardFocus += (s, e) => DismissSuggestions();
+            Deactivated += (s, e) => DismissSuggestions();
+            suggestions.PreviewMouseLeftButtonDown += (s, e) =>
+            {
+                var row = ItemsControl.ContainerFromElement(suggestions, e.OriginalSource as DependencyObject) as ListBoxItem;
+                if (!(row?.Content is Channel channel)) return;
+                e.Handled = true;
+                Complete(channel);
             };
             grid.SelectionChanged += (s, e) => UpdateSelection();
             grid.PreviewMouseRightButtonDown += RightClick;
             raid.Click += async (s, e) => await StartRaid(grid.SelectedItem as Channel);
-            Loaded += async (s, e) => await RefreshDirectory();
-            Closed += (s, e) => lifetime.Cancel();
+            Loaded += async (s, e) => await LoadView(following);
+            Closed += (s, e) => { popup.IsOpen = false; lifetime.Cancel(); };
         }
 
         private static DockPanel Line(UIElement right, UIElement left)
@@ -109,52 +141,139 @@ namespace RaidHelper
             return panel;
         }
 
-        private async Task RefreshDirectory()
+        private async Task LoadView(Button view, bool reload = false)
         {
-            refresh.IsEnabled = false;
-            directory = null;
-            directoryError = null;
+            DismissSuggestions();
+            var state = view == following ? followed : audience;
+            if (state.Loading || (!reload && state.Channels != null))
+            {
+                ShowList(view);
+                return;
+            }
+            state.Loading = true;
+            state.Channels = null;
+            state.Error = null;
             source.Text = history.UsesStreamTools ? "StreamTools history (read-only)" : "Raid Helper history";
-            ShowList(current == raiders ? raiders : followers);
+            ShowList(view);
             try
             {
                 var cancel = lifetime.Token;
-                directory = await Task.Run(() => twitch.Directory(history.Read(), cancel), cancel);
+                state.Channels = await Task.Run(() => twitch.Directory(history.Read(), cancel, state == followed), cancel);
             }
-            catch (Exception ex) { directoryError = ex.Message; }
+            catch (Exception ex) { state.Error = ex.Message; }
             finally
             {
-                refresh.IsEnabled = true;
-                if (!lifetime.IsCancellationRequested && current != search) ShowList(current);
+                state.Loading = false;
+                if (!lifetime.IsCancellationRequested && current != search && state == ActiveDirectory) ShowList(current);
             }
         }
 
-        private async Task Search()
+        private void DismissSuggestions()
         {
-            var term = query.Text.Trim().TrimStart('@');
-            if (term.Length == 0) { query.Focus(); return; }
-            search.IsEnabled = false;
-            matches = null;
+            popup.IsOpen = false;
+            lookup?.Cancel();
+        }
+
+        private async void QueryKeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key == Key.Enter)
+            {
+                e.Handled = true;
+                if (popup.IsOpen && suggestions.SelectedItem is Channel channel) Complete(channel);
+                else await Search();
+            }
+            else if (e.Key == Key.Escape)
+            {
+                e.Handled = true;
+                DismissSuggestions();
+            }
+            else if (popup.IsOpen && (e.Key == Key.Down || e.Key == Key.Up))
+            {
+                e.Handled = true;
+                int next = suggestions.SelectedIndex + (e.Key == Key.Down ? 1 : -1);
+                suggestions.SelectedIndex = Math.Max(0, Math.Min(next, suggestions.Items.Count - 1));
+                suggestions.ScrollIntoView(suggestions.SelectedItem);
+            }
+        }
+
+        private void Complete(Channel channel)
+        {
+            DismissSuggestions();
+            matches = suggestions.ItemsSource.Cast<Channel>().ToList();
             searchError = null;
             ShowList(search);
-            try { matches = await twitch.Search(term, lifetime.Token); }
-            catch (Exception ex) { searchError = ex.Message; }
-            finally
+            grid.SelectedItem = channel;
+            grid.ScrollIntoView(channel);
+            grid.Focus();
+            query.Text = channel.Name;
+        }
+
+        private async Task Search(bool suggest = false)
+        {
+            DismissSuggestions();
+            var term = query.Text.Trim().TrimStart('@');
+            if (term.Length == 0 || (suggest && term.Length < 2)) return;
+            if (!suggest)
             {
-                search.IsEnabled = true;
-                if (!lifetime.IsCancellationRequested && current == search) ShowList(search);
+                grid.SelectedItem = null;
+                SetStatus(status, "Searching Twitch...");
+            }
+            using (var request = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token))
+            {
+                lookup = request;
+                try
+                {
+                    if (suggest) await Task.Delay(400, request.Token);
+                    request.Token.ThrowIfCancellationRequested();
+                    var results = await twitch.Search(term, request.Token, suggest);
+                    request.Token.ThrowIfCancellationRequested();
+                    if (suggest)
+                    {
+                        suggestions.ItemsSource = results;
+                        suggestions.SelectedIndex = -1;
+                        popup.Width = query.ActualWidth;
+                        popup.IsOpen = results.Count > 0;
+                    }
+                    else
+                    {
+                        matches = results;
+                        searchError = null;
+                        ShowList(search);
+                    }
+                }
+                catch (OperationCanceledException) when (request.IsCancellationRequested)
+                {
+                    if (!suggest && lookup == request && !lifetime.IsCancellationRequested) UpdateSelection();
+                }
+                catch (Exception ex)
+                {
+                    if (request.IsCancellationRequested) return;
+                    if (suggest) SetStatus(status, ex.Message, StatusTone.Error);
+                    else
+                    {
+                        matches = null;
+                        searchError = ex.Message;
+                        ShowList(search);
+                    }
+                }
+                finally
+                {
+                    if (lookup == request) lookup = null;
+                }
             }
         }
 
         private void ShowList(Button view)
         {
             current = view;
-            foreach (var button in new[] { followers, raiders, search })
+            foreach (var button in new[] { following, followers, raiders, search })
                 button.SetResourceReference(StyleProperty, button == view ? ThemeKeys.PrimaryButtonStyle : ThemeKeys.SecondaryButtonStyle);
             var searching = view == search;
+            refresh.IsEnabled = searching || !ActiveDirectory.Loading;
             grid.Columns[2].Visibility = grid.Columns[3].Visibility = searching ? Visibility.Collapsed : Visibility.Visible;
             grid.SelectedItem = null;
-            grid.ItemsSource = searching ? matches : directory?.Where(c => c.Follower == (view == followers)).ToList();
+            grid.ItemsSource = searching ? matches : view == following ? followed.Channels :
+                audience.Channels?.Where(c => c.Follower == (view == followers)).ToList();
             UpdateSelection();
         }
 
@@ -168,10 +287,11 @@ namespace RaidHelper
                 SetStatus(status, selected.Name + (selected.Live ? " is live." : " is offline."));
                 return;
             }
-            var error = current == search ? searchError : directoryError;
+            var error = current == search ? searchError : ActiveDirectory.Error;
             if (error != null) SetStatus(status, error, StatusTone.Error);
-            else if (grid.ItemsSource == null) SetStatus(status, current == search ? "Searching Twitch..." : "Loading followers and live status...");
+            else if (grid.ItemsSource == null) SetStatus(status, "Loading channels and live status...");
             else if (grid.Items.Count == 0) SetStatus(status, current == search ? "No live channels found." :
+                current == following ? "You aren't following any channels." :
                 current == followers ? "No followers found." : "No past raiders outside your followers.");
             else SetStatus(status, grid.Items.Count + " channels. Select a live channel to raid.");
         }
@@ -192,6 +312,7 @@ namespace RaidHelper
         private async Task StartRaid(Channel channel)
         {
             if (starting || channel?.Live != true) return;
+            DismissSuggestions();
             starting = true;
             raid.IsEnabled = false;
             root.IsEnabled = false;

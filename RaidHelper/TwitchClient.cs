@@ -45,7 +45,9 @@ namespace RaidHelper
                 {
                     if (!response.IsSuccessStatusCode)
                     {
-                        int code = (int)response.StatusCode;
+                    int code = (int)response.StatusCode;
+                    if ((code == 401 || code == 403) && path.StartsWith("channels/followed?", StringComparison.Ordinal))
+                        throw new InvalidOperationException("Reconnect your Twitch broadcaster with user:read:follows permission.");
                         throw new InvalidOperationException(code == 429 ? "Twitch rate limit reached. Try again later." :
                             code == 401 || code == 403 ? "Check your Twitch broadcaster connection and permissions in Streamer.bot." :
                             "Twitch request failed (HTTP " + code + ").");
@@ -58,23 +60,25 @@ namespace RaidHelper
         private static JArray Rows(JObject response) => response["data"] as JArray
             ?? throw new InvalidOperationException("Twitch returned an unexpected response.");
 
-        internal async Task<List<Channel>> Directory(List<RaidEvent> history, CancellationToken cancel)
+        internal async Task<List<Channel>> Directory(List<RaidEvent> history, CancellationToken cancel, bool following = false)
         {
             var channels = new Dictionary<string, Channel>();
+            string endpoint = following ? "channels/followed?first=100&user_id=" : "channels/followers?first=100&broadcaster_id=";
+            string prefix = following ? "broadcaster_" : "user_";
             string cursor = null;
             do
             {
                 cancel.ThrowIfCancellationRequested();
-                var page = await get("channels/followers?first=100&broadcaster_id=" + Uri.EscapeDataString(broadcaster) +
+                var page = await get(endpoint + Uri.EscapeDataString(broadcaster) +
                     (cursor == null ? "" : "&after=" + Uri.EscapeDataString(cursor)), cancel).ConfigureAwait(false);
                 var rows = Rows(page);
-                if (channels.Count == 0 && rows.Count == 0 && (int?)page["total"] > 0)
+                if (!following && channels.Count == 0 && rows.Count == 0 && (int?)page["total"] > 0)
                     throw new InvalidOperationException("Reconnect Twitch with moderator:read:followers permission.");
                 foreach (var row in rows)
                 {
-                    var id = (string)row["user_id"];
+                    var id = (string)row[prefix + "id"];
                     if (id != broadcaster)
-                        channels[id] = new Channel { Id = id, Name = (string)row["user_name"], Follower = true };
+                        channels[id] = new Channel { Id = id, Name = (string)row[prefix + "name"], Follower = !following };
                 }
                 cursor = (string)page["pagination"]?["cursor"];
             } while (!string.IsNullOrEmpty(cursor));
@@ -84,7 +88,7 @@ namespace RaidHelper
                 int received = group.Count(e => e.Direction == "incoming");
                 if (!channels.TryGetValue(group.Key, out var channel))
                 {
-                    if (received == 0) continue;
+                    if (following || received == 0) continue;
                     channel = new Channel { Id = group.Key, Name = group.OrderByDescending(e => e.At).First().Name };
                     channels.Add(group.Key, channel);
                 }
@@ -113,9 +117,9 @@ namespace RaidHelper
             return Rows(await get("streams?first=100&" + query, cancel).ConfigureAwait(false));
         }
 
-        internal async Task<List<Channel>> Search(string term, CancellationToken cancel)
+        internal async Task<List<Channel>> Search(string term, CancellationToken cancel, bool suggest = false)
         {
-            var response = await get("search/channels?live_only=true&first=100&query=" +
+            var response = await get("search/channels?live_only=true&first=" + (suggest ? 8 : 100) + "&query=" +
                 Uri.EscapeDataString(term), cancel).ConfigureAwait(false);
             return Rows(response).Where(row => (bool?)row["is_live"] == true && (string)row["id"] != broadcaster)
                 .OrderByDescending(row => string.Equals((string)row["broadcaster_login"], term, StringComparison.OrdinalIgnoreCase))
