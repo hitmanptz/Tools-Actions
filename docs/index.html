@@ -43,6 +43,7 @@
           <div class="nav-group-title">Modules</div>
           <a class="nav-link" href="#timers">Advanced Timers</a>
           <a class="nav-link" href="#raids">Raid Helper</a>
+          <a class="nav-link" href="#duel-game">Duel Game</a>
         </div>
         <div class="nav-group">
           <div class="nav-group-title">Standalone actions</div>
@@ -83,11 +84,20 @@
             <div class="card-title">Raid Helper &rarr;</div>
             <p class="card-desc">See who is live, compare raids sent and received, and start a raid by channel ID.</p>
           </a>
+          <a class="cyber-card" href="#duel-game">
+            <div class="card-eyebrow">03 // Twitch</div>
+            <div class="card-title">Duel Game &rarr;</div>
+            <p class="card-desc">Challenge a viewer in chat, customize the replies and track wins against each opponent.</p>
+          </a>
+          <a class="cyber-card" href="#ad-notifications">
+            <div class="card-eyebrow">Standalone action // Twitch</div>
+            <div class="card-title">Ad Notifications &rarr;</div>
+            <p class="card-desc">Tell chat when an ad break starts and when its reported duration ends. No DLLs required.</p>
+          </a>
         </div>
-        <p><strong>Standalone action:</strong> <a href="#ad-notifications">Ad Notifications</a> posts to Twitch chat when an ad break starts and when its reported duration ends. No DLLs required.</p>
         <p>Building your own tool? Try the <a href="#create">working C# example</a> or read the <a href="../CONTRIBUTE.md">contributor guide</a>.</p>
         <h3 id="dependencies">Which DLLs do I need?</h3>
-        <p>Windowed tools need <code>StreamToolsHost.dll</code> plus <code>AdvancedTimers.dll</code>, <code>RaidHelper.dll</code> or both. <strong>StreamTools.dll is a different product.</strong> You only need it if you already use <a href="https://github.com/hitmanptz/StreamerBot-StreamTools">StreamTools</a> and want Raid Helper to read its history.</p>
+        <p>Windowed tools need one shared <code>StreamToolsHost.dll</code> plus the DLL for each tool you install. <strong>StreamTools.dll is a different product.</strong> You only need it if you already use <a href="https://github.com/hitmanptz/StreamerBot-StreamTools">StreamTools</a> and want Raid Helper to read its history.</p>
       </section>
 
       <section id="install">
@@ -101,6 +111,7 @@
           <thead><tr><th>Install</th><th>Tool DLL</th><th>Action import</th></tr></thead>
           <tbody>
             <tr><td>Advanced Timers</td><td><a href="https://github.com/hitmanptz/Tools-Actions/releases/latest/download/AdvancedTimers.dll">AdvancedTimers.dll</a></td><td><a href="https://github.com/hitmanptz/Tools-Actions/releases/latest/download/advanced-timers.sb">advanced-timers.sb</a></td></tr>
+            <tr><td>Duel Game</td><td><a href="https://github.com/hitmanptz/Tools-Actions/releases/latest">DuelGame.dll</a></td><td><a href="../DuelGame/actions/duel-game.sb" download>duel-game.sb</a></td></tr>
             <tr><td>Standalone Raid Helper</td><td><a href="https://github.com/hitmanptz/Tools-Actions/releases/latest/download/RaidHelper.dll">RaidHelper.dll</a></td><td><a href="https://github.com/hitmanptz/Tools-Actions/releases/latest/download/raid-helper-full.sb">raid-helper-full.sb</a></td></tr>
             <tr><td>Raid Helper with StreamTools</td><td><a href="https://github.com/hitmanptz/Tools-Actions/releases/latest/download/RaidHelper.dll">RaidHelper.dll</a></td><td><a href="https://github.com/hitmanptz/Tools-Actions/releases/latest/download/raid-helper.sb">raid-helper.sb</a></td></tr>
           </tbody>
@@ -113,7 +124,7 @@
           <li class="step-item"><div class="step-title">Close Streamer.bot</div>Open the folder containing <code>Streamer.bot.exe</code>. Copy the downloaded DLLs into the <code>dlls</code> folder there. Create it if needed. Leave the <code>.sb</code> files in Downloads. If Windows blocked a trusted release DLL, right-click it and select <strong>Properties &gt; Unblock &gt; Apply</strong>.</li>
           <li class="step-item"><div class="step-title">Register references</div>Start Streamer.bot. Open <strong>Settings &gt; C# Compile Settings &gt; Common References</strong> and add the host and each tool DLL from the <code>dlls</code> folder.</li>
           <li class="step-item"><div class="step-title">Import actions</div>Click <strong>Import</strong> in the toolbar, drag in one <code>.sb</code> file, review the actions and click <strong>Import</strong>. Repeat for the other tool if needed. The code and triggers are included. Skip manual setup to avoid duplicate actions.</li>
-          <li class="step-item"><div class="step-title">Open the tool</div>Run <strong>Advanced Timers - Open</strong> or <strong>Raid Helper</strong>. Keep one <strong>Advanced Timers - Runtime</strong> enabled if you use timers. You can bind the opening actions to hotkeys or Stream Deck buttons.</li>
+          <li class="step-item"><div class="step-title">Open the tool</div>Run <strong>Advanced Timers - Open</strong>, <strong>Raid Helper</strong> or <strong>Duel Game - Settings</strong>. Keep one <strong>Advanced Timers - Runtime</strong> enabled if you use timers. You can bind the opening actions to hotkeys or Stream Deck buttons.</li>
         </ol>
         <h3 id="upgrade">Update an existing installation</h3>
         <p>Back up <a href="#files">your data and actions</a>. Exit Streamer.bot, replace the host and dependent modules with matching builds, then restart. If the inline code or triggers changed, review the updated import and update existing actions instead of creating duplicates. Check that Common References still point to the deployed files.</p>
@@ -192,6 +203,21 @@
           </tbody>
         </table></div>
         <p>Use <strong>Raid Send</strong> rather than Raid Start. A cancelled raid should not count as a completed one.</p>
+      </section>
+
+      <section id="duel-game">
+        <h2>Duel Game</h2>
+        <p>Connect your Twitch broadcaster, install the shared host and <code>DuelGame.dll</code>, then import <code>duel-game.sb</code> once. Disable old handlers for the same commands to avoid duplicate replies. Use <strong>Duel Game - Settings</strong> to configure the game. Chat commands work with the window closed.</p>
+        <h3 id="duel-commands">Challenge, accept or reject</h3>
+        <p>If Alice types <code>!duel @bob</code>, only Bob can answer. <code>!accept</code> picks a winner with equal odds. <code>!reject</code> declines without changing any scores. Multiple pairs can play at the same time, but each player can be in only one pending challenge. Unanswered challenges expire after 120 seconds by default.</p>
+        <p>Wins are saved as persistent Streamer.bot globals. For example, <code>duel_alice_vs_bob</code> counts Alice's wins against Bob, not Bob's wins against Alice. Closing the settings window preserves invitations. Restarting Streamer.bot cancels invitations but keeps scores.</p>
+        <h3 id="duel-settings">Messages and settings</h3>
+        <p>Set a timeout of 1 to 3600 seconds for new challenges, choose the account used to send messages, or disable duels to cancel pending invitations. Each message lists its placeholders. Leave one blank to mute it.</p>
+        <ul>
+          <li>Challenge: <code>@{1}, @{0} challenges you! You have {2}s to !accept or !reject.</code></li>
+          <li>Result: <code>{0} wins! That's {2} wins against {1}.</code></li>
+        </ul>
+        <p>Click <strong>Save settings</strong> to apply changes. <strong>Restore defaults</strong> fills the editor without saving. For manual setup and the full placeholder list, see the <a href="../DuelGame/README.md">Duel Game guide</a>.</p>
       </section>
 
       <section id="ad-notifications">
@@ -371,6 +397,7 @@ Content = card;</code></pre>
         <h3 id="build">Build from source (developers)</h3>
         <p>For development, get the <a href="https://github.com/hitmanptz/Tools-Actions">repository</a>, install the <a href="https://dotnet.microsoft.com/download/dotnet/10.0">.NET 10 SDK</a> and run the relevant command from the repository root. Each module builds its host dependency automatically.</p>
         <pre data-label="Terminal"><code>dotnet build AdvancedTimers/AdvancedTimers.csproj -c Release
+dotnet build DuelGame/DuelGame.csproj -c Release
 dotnet build RaidHelper/RaidHelper.csproj -c Release</code></pre>
         <p>Look in <code>&lt;module&gt;/bin/Release/net481/</code>. For project conventions and pull requests, see <a href="../CONTRIBUTE.md">CONTRIBUTE.md</a>.</p>
         <h3 id="github-actions">Pull requests &amp; GitHub releases</h3>
@@ -379,6 +406,7 @@ dotnet build RaidHelper/RaidHelper.csproj -c Release</code></pre>
         <h3 id="tests">Run the portable tests</h3>
         <p>These tests use .NET 10 and exercise scheduling, delivery, persistence, channel lists and raid checks without contacting live services. They do not launch WPF or compile the inline code inside Streamer.bot.</p>
         <pre data-label="Terminal"><code>dotnet test AdvancedTimers/Tests/AdvancedTimers.Tests.csproj
+dotnet test DuelGame/Tests/DuelGame.Tests.csproj
 dotnet test RaidHelper/Tests/RaidHelper.Tests.csproj</code></pre>
         <h3 id="checklist">Release checklist</h3>
         <ol>
@@ -396,6 +424,7 @@ dotnet test RaidHelper/Tests/RaidHelper.Tests.csproj</code></pre>
           <thead><tr><th>Path</th><th>Owner and contents</th></tr></thead>
           <tbody>
             <tr><td><code>Data\advanced_timers.json</code></td><td>Advanced Timers: timer definitions and viewer minimum. Live flags, counts and queues are not persisted.</td></tr>
+            <tr><td><code>Data\duel_game.json</code></td><td>Duel Game settings and editable messages. Scores are separate persisted Streamer.bot globals.</td></tr>
             <tr><td><code>Data\actions.json</code></td><td>Streamer.bot: read by the timer editor to inspect send steps. Manage actions in Streamer.bot.</td></tr>
             <tr><td><code>Data\raid_history.json</code></td><td>StreamTools: read-only to Raid Helper.</td></tr>
             <tr><td><code>Data\raid_helper_history.json</code></td><td>Standalone Raid Helper: direction, channel ID, name, viewer count and timestamp. Replacements keep a <code>.bak</code>.</td></tr>
