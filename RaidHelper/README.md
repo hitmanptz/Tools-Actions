@@ -5,17 +5,18 @@ uses the connected broadcaster account, not the chat bot account.
 
 ## Install
 
-1. Run `dotnet build RaidHelper/RaidHelper.csproj -c Release` from the repository root.
+1. Download `StreamToolsHost.dll`, `RaidHelper.dll` and **one** action import
+   from the [latest release](https://github.com/hitmanptz/Tools-Actions/releases/latest).
+   Choose `raid-helper-full.sb` for standalone recording or `raid-helper.sb`
+   if you already have the separate StreamTools product.
 2. With Streamer.bot closed, put `RaidHelper.dll` and one shared copy of
-   `StreamToolsHost.dll` from `RaidHelper/bin/Release/net481/` in
-   `<Streamer.bot>\dlls\`. Keep Streamer.bot's existing Newtonsoft.Json 13 assembly.
+   `StreamToolsHost.dll` in `<Streamer.bot>\dlls\`. See the [installation guide](../INSTALL.md).
 3. Start Streamer.bot and add both DLLs to **Settings > C# Compile Settings >
    Common References**. Connect Twitch with access to followed channels
    (`user:read:follows`), followers
    (`moderator:read:followers`) and permission to start raids (`channel:manage:raids`).
-4. Create **Raid Helper - Open** with **Core > C# > Execute C# Code**. Name the
-   code `Raid Helper`, use [CPHInline.cs](CPHInline.cs), compile and save.
-   Run the action manually or bind it to a hotkey. No trigger is required.
+4. Click **Import**, drag in the downloaded `.sb` file and click **Import**.
+   Run **Raid Helper** manually or bind it to a hotkey.
 
 ## Raid history
 
@@ -25,13 +26,14 @@ the loaded assemblies. It reads `Data\raid_history.json` without modifying it.
 If the file doesn't exist yet, counts start at zero. The recording methods
 do nothing in this mode, even if called by an existing action.
 
-**Without StreamTools:** Create two additional actions. In each, add **Core >
-C# > Execute C# Method** targeting the named code in **Raid Helper - Open**:
+**Without StreamTools:** The full import includes these two actions. Both use
+**Core > C# > Execute C# Method** targeting the named code in **Raid Helper**.
+Don't create duplicates.
 
 | Action | Twitch trigger | Method |
 | --- | --- | --- |
-| Raid Helper - Incoming | Twitch > Raid > Raid (leave Min and Max empty) | `RecordIncomingRaid` |
-| Raid Helper - Outgoing | Twitch > Raid > Raid Send | `RecordOutgoingRaid` |
+| Incoming Raid | Twitch > Raid > Raid (leave Min and Max empty) | `RecordIncomingRaid` |
+| Raid Ended | Twitch > Raid > Raid Send | `RecordOutgoingRaid` |
 
 Use **Raid Send**, not **Raid Start**, to count completed raids rather than
 attempts. A real event creates `Data\raid_helper_history.json`. Test and shared

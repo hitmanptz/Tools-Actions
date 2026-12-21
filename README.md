@@ -1,26 +1,61 @@
 # Tools-Actions
-Tools and actions for Streamer.bot.
 
-Open [the HTML documentation](docs/index.html) in a browser for installation,
-Advanced Timers, Raid Helper, and a complete StreamToolsHost module tutorial.
-No documentation build or web server is required.
+**Tools-Actions** is a collection of tools that run directly inside [Streamer.bot](https://streamer.bot/). Schedule chat messages across platforms or find a Twitch channel to raid without running another app.
 
-## Pull request checks
+Each tool opens in its own window. Install just the tools you need and share one copy of **StreamToolsHost** between them.
 
-GitHub Actions builds every tracked `.csproj` in Release mode on Windows and
-runs the tests when a PR opens, receives commits, reopens or becomes ready for
-review. PR runs cannot publish. To reproduce the checks locally with Bash and
-the .NET 10 SDK, run `bash scripts/build.sh`. This only stages local files.
+**[Download the latest release](https://github.com/hitmanptz/Tools-Actions/releases/latest)** · [Installation guide](INSTALL.md) · [Documentation](https://hitmanptz.github.io/Tools-Actions/)
 
-## Publish a GitHub release
+---
 
-Once the workflow is on the default branch:
+## Included Tools
 
-1. Open **Actions > Build, test and release > Run workflow** on GitHub.
-2. Select the branch to release and enter a new tag such as `v1.0.0`.
-3. Click **Run workflow**. GitHub builds and tests the selected commit, then
-   publishes the tested files with installation instructions and generated notes.
+- **[Advanced Timers](https://hitmanptz.github.io/Tools-Actions/#timers)** – Schedule messages on Twitch, Kick and YouTube. Wait for viewer activity between posts, bypass the minimum for individual timers, send Twitch announcements or run an existing Streamer.bot action. Timers keep running when you close the editor.
+- **[Raid Helper](https://hitmanptz.github.io/Tools-Actions/#raids)** – Browse channels you follow, your followers and past raiders. Search live Twitch channels, compare raids sent and received, and start a raid. Use your existing [StreamTools](https://github.com/hitmanptz/StreamerBot-StreamTools) history or track raids independently.
 
-The release includes the shared host and module DLLs, all tracked `.sb` action
-imports and the theme license as separate downloads. No local build, tag push
-or personal access token is needed. Existing tags are rejected.
+---
+
+## Installation
+
+Everything you need is under **Assets** on the [latest release page](https://github.com/hitmanptz/Tools-Actions/releases/latest). No coding, source download or build required.
+
+1. Download `StreamToolsHost.dll` once, plus the `.dll` and `.sb` files for each tool you want.
+2. Close Streamer.bot and copy the DLLs into its `dlls` folder.
+3. Restart Streamer.bot, add the DLLs to **Settings → C# Compile Settings → Common References**, then use **Import** for the `.sb` files.
+
+**[Follow the step-by-step installation guide](INSTALL.md)** to choose the right Raid Helper import and open your tools.
+
+---
+
+## Documentation
+
+Find setup instructions, examples, troubleshooting and a guide to building your own tools with StreamToolsHost.
+
+👉 **[Tools-Actions Documentation](https://hitmanptz.github.io/Tools-Actions/)**
+
+---
+
+## Support & Updates
+
+Follow project updates or support development on [Ko-fi](https://ko-fi.com/hitmanptz).
+
+---
+
+## Issues & Feature Requests
+
+Found a bug or have an idea for another tool? Open a [GitHub issue](https://github.com/hitmanptz/Tools-Actions/issues). For bugs, include the tool name, release version, Streamer.bot version and steps to reproduce the problem.
+
+---
+
+## Contributing
+
+New modules, fixes and documentation improvements are welcome. Read [CONTRIBUTE.md](CONTRIBUTE.md) for project conventions and testing, or follow the [custom module tutorial](https://hitmanptz.github.io/Tools-Actions/#create).
+
+---
+
+## Credits
+
+- **nate1280** – Creator of [Streamer.bot](https://streamer.bot/).
+- **HitmanptZ** – [StreamTools](https://github.com/hitmanptz/StreamerBot-StreamTools), the source of the shared theme and documentation styling.
+
+The adapted [window theme](StreamToolsHost/LICENSE.StreamTools) and [documentation theme](docs/assets/LICENSE.StreamTools.txt) retain their original MIT notices.
