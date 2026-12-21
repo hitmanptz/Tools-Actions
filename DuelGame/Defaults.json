@@ -1,0 +1,18 @@
+{
+  "Enabled": true,
+  "TimeoutSeconds": 120,
+  "UseBot": true,
+  "Fallback": true,
+  "Messages": {
+    "MissingTarget": "@{0}, you must specify who you want to duel! Usage: !duel @username",
+    "SelfDuel": "@{0}, you cannot duel yourself!",
+    "AlreadyChallenged": "@{0}, you already have a pending duel challenge!",
+    "TargetBusy": "@{0}, @{1} already has a pending duel challenge.",
+    "Challenge": "@{1}, @{0} has challenged you to a duel! Type !accept to fight or !reject to decline.",
+    "Expired": "The duel challenge from @{0} to @{1} has expired.",
+    "NoAccept": "@{0}, you have no active duel challenges waiting for you.",
+    "Result": "{0} won the duel! {0} won {2} duels against {1}",
+    "NoReject": "@{0}, you have no pending duel challenges to reject.",
+    "Rejected": "@{0} declined the duel challenge from @{1}!"
+  }
+}

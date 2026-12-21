@@ -12,6 +12,7 @@ The windowed tools share one copy of **StreamToolsHost**. Standalone actions nee
 
 - **[Advanced Timers](https://hitmanptz.github.io/Tools-Actions/#timers)** – Schedule messages on Twitch, Kick and YouTube. Wait for viewer activity between posts, bypass the minimum for individual timers, send Twitch announcements or run an existing Streamer.bot action. Timers keep running when you close the editor.
 - **[Raid Helper](https://hitmanptz.github.io/Tools-Actions/#raids)** – Browse channels you follow, your followers and past raiders. Search live Twitch channels, compare raids sent and received, and start a raid. Use your existing [StreamTools](https://github.com/hitmanptz/StreamerBot-StreamTools) history or track raids independently.
+- **[Duel Game](https://hitmanptz.github.io/Tools-Actions/#duel-game)** – Challenge a Twitch viewer with `!duel @user`, respond with `!accept` or `!reject` and track head-to-head wins. [Install Duel Game](https://hitmanptz.github.io/Tools-Actions/#duel-install) to customize the chat messages and timeout.
 
 ---
 
@@ -23,7 +24,7 @@ The windowed tools share one copy of **StreamToolsHost**. Standalone actions nee
 
 ## Installation
 
-For **Advanced Timers** and **Raid Helper**, get the files under **Assets** on the [latest release page](https://github.com/hitmanptz/Tools-Actions/releases/latest). No coding, source download or build required.
+For windowed tools, get the files under **Assets** on the [latest release page](https://github.com/hitmanptz/Tools-Actions/releases/latest). No coding, source download or build required.
 
 1. Download `StreamToolsHost.dll` once, plus the `.dll` and `.sb` files for each tool you want.
 2. Close Streamer.bot and copy the DLLs into its `dlls` folder.

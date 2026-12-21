@@ -81,6 +81,7 @@ jobs:
           Use Import to load the matching actions:
 
           - **Advanced Timers:** `AdvancedTimers.dll` and `advanced-timers.sb`.
+          - **Duel Game:** `DuelGame.dll` and `duel-game.sb`. Run **Duel Game - Settings** to customize messages.
           - **Raid Helper:** `RaidHelper.dll` and **one** import: `raid-helper.sb` if StreamTools
             already records raids, otherwise `raid-helper-full.sb`.
           NOTES
