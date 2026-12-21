@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Install Advanced Timers and Raid Helper in Streamer.bot, or build your own C# WPF module with StreamToolsHost.">
+  <title>Tools-Actions // Streamer.bot documentation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;600;700&amp;family=Rajdhani:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/cyberpunk-docs.css">
+  <script defer src="assets/js/docs.js"></script>
+</head>
+<body>
+  <header class="top-header">
+    <div class="header-left">
+      <button id="menu" class="menu-toggle" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false">&#9776;</button>
+      <a class="brand" href="#intro" aria-label="Tools-Actions introduction"><span class="brand-mark">TA</span><span>Tools-Actions</span></a>
+      <span class="brand-tag">SB 1.0+ // DOCS</span>
+    </div>
+    <div class="header-right">
+      <div class="search-box">
+        <input class="search-input" type="search" aria-label="Search documentation" placeholder="Search docs..." autocomplete="off">
+        <span class="search-kbd">/</span>
+        <div class="search-results" aria-label="Search results"></div>
+      </div>
+      <a class="header-link" href="https://github.com/hitmanptz/Tools-Actions">GitHub</a>
+      <a class="header-link kofi" href="https://ko-fi.com/hitmanptz">Ko-fi</a>
+    </div>
+  </header>
+  <div class="sidebar-backdrop"></div>
+  <div class="docs-shell">
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-status"><span class="status-dot"></span>WINDOWS // NET481</div>
+      <nav aria-label="Documentation">
+        <div class="nav-group">
+          <div class="nav-group-title">Get started</div>
+          <a class="nav-link" href="#intro">Introduction</a>
+          <a class="nav-link" href="#install">Installation &amp; setup</a>
+          <a class="nav-link" href="#imports">Action imports</a>
+        </div>
+        <div class="nav-group">
+          <div class="nav-group-title">Modules</div>
+          <a class="nav-link" href="#timers">Advanced Timers</a>
+          <a class="nav-link" href="#raids">Raid Helper</a>
+        </div>
+        <div class="nav-group">
+          <div class="nav-group-title">Developer guide</div>
+          <a class="nav-link" href="#host">StreamToolsHost</a>
+          <a class="nav-link" href="#create">Create a module</a>
+          <a class="nav-link" href="#themes">Themes &amp; controls</a>
+          <a class="nav-link" href="#publish">Test &amp; distribute</a>
+        </div>
+        <div class="nav-group">
+          <div class="nav-group-title">Reference</div>
+          <a class="nav-link" href="#files">Data &amp; backups</a>
+          <a class="nav-link" href="#help">Troubleshooting</a>
+        </div>
+      </nav>
+    </aside>
+
+    <main class="main-content">
+      <section id="intro">
+        <div class="breadcrumbs">Get started <span class="sep">/</span> <span class="current">Introduction</span></div>
+        <h1 class="page-title">Tools for Streamer.bot</h1>
+        <p class="page-lead">Schedule chat messages, choose a Twitch raid target or build your own desktop tool. Each module runs inside Streamer.bot and opens its own window. Install only the ones you want.</p>
+        <div class="card-grid">
+          <a class="cyber-card" href="#timers">
+            <div class="card-eyebrow">01 // Twitch + Kick + YouTube</div>
+            <div class="card-title">Advanced Timers &rarr;</div>
+            <p class="card-desc">Space posts around viewer activity. Send an announcement or run an existing action instead.</p>
+          </a>
+          <a class="cyber-card" href="#raids">
+            <div class="card-eyebrow">02 // Twitch</div>
+            <div class="card-title">Raid Helper &rarr;</div>
+            <p class="card-desc">See who is live, compare raids sent and received, and start a raid by channel ID.</p>
+          </a>
+        </div>
+        <div class="callout tip">
+          <div class="callout-title">// Building a tool?</div>
+          <p>Start with the <a href="#create">working C# example</a>. You provide a window and an action. <a href="#host">StreamToolsHost</a> handles the UI thread, window activation and shared theme.</p>
+        </div>
+        <h3 id="dependencies">Which DLLs do I need?</h3>
+        <p>Every install needs <code>StreamToolsHost.dll</code> plus <code>AdvancedTimers.dll</code>, <code>RaidHelper.dll</code> or both. <strong>StreamTools.dll is a different product.</strong> You only need it if you already use <a href="https://github.com/hitmanptz/StreamerBot-StreamTools">StreamTools</a> and want Raid Helper to read its history.</p>
+      </section>
+
+      <section id="install">
+        <h2>Installation &amp; setup</h2>
+        <p>Use Streamer.bot 1.0+ on Windows with .NET Framework 4.8.1. For Kick, use a version with Kick support. Connect the broadcaster accounts you plan to use.</p>
+        <h3 id="build">Build from source</h3>
+        <p>If you already have the matching DLLs and action files, skip to <a href="#deploy">deployment</a>. Otherwise, get the <a href="https://github.com/hitmanptz/Tools-Actions">repository</a>, install a <a href="https://dotnet.microsoft.com/download/dotnet/10.0">.NET 10 SDK</a> and run the relevant command from the repository root. Each module builds its host dependency automatically.</p>
+        <pre data-label="Terminal"><code>dotnet build AdvancedTimers/AdvancedTimers.csproj -c Release
+dotnet build RaidHelper/RaidHelper.csproj -c Release</code></pre>
+        <p>Look in <code>&lt;module&gt;/bin/Release/net481/</code>. The SDK builds the projects; the resulting DLLs target .NET Framework, not .NET 10.</p>
+        <h3 id="deploy">Deploy the DLLs</h3>
+        <ol class="steps">
+          <li class="step-item"><div class="step-title">Close Streamer.bot</div>Place one copy of <code>StreamToolsHost.dll</code> and your module DLLs in <code>&lt;Streamer.bot&gt;\dlls\</code>. Create the folder if needed. Keep Streamer.bot's existing Newtonsoft.Json 13 assembly. Do not overwrite system DLLs.</li>
+          <li class="step-item"><div class="step-title">Register references</div>Start Streamer.bot. Open <strong>Settings &gt; C# Compile Settings &gt; Common References</strong> and add the host and each module DLL from that folder.</li>
+          <li class="step-item"><div class="step-title">Import actions</div>Click <strong>Import</strong> in the toolbar, drag in the chosen <code>.sb</code> file, review the actions and click <strong>Import</strong>. The import wires up actions, not DLLs.</li>
+          <li class="step-item"><div class="step-title">Open the tool</div>Run the opening action listed below. Run it again to focus the same window. You can bind it to a hotkey or Stream Deck button.</li>
+        </ol>
+        <h3 id="imports">Action imports</h3>
+        <p>Files live under each module's <code>actions/</code> directory. For Raid Helper, choose <strong>one</strong> package based on who records your raids.</p>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Install</th><th>Import file</th><th>What it adds</th></tr></thead>
+          <tbody>
+            <tr><td>Advanced Timers</td><td><a href="../AdvancedTimers/actions/advanced-timers.sb" download>advanced-timers.sb</a></td><td>Advanced Timers - Runtime and <strong>Advanced Timers - Open</strong></td></tr>
+            <tr><td>Raid Helper with StreamTools</td><td><a href="../RaidHelper/actions/raid-helper.sb" download>raid-helper.sb</a></td><td><strong>Raid Helper</strong> only. Keep the StreamTools raid actions enabled.</td></tr>
+            <tr><td>Standalone Raid Helper</td><td><a href="../RaidHelper/actions/raid-helper-full.sb" download>raid-helper-full.sb</a></td><td><strong>Raid Helper</strong>, Incoming Raid and Raid Ended</td></tr>
+          </tbody>
+        </table></div>
+        <div class="callout warning"><div class="callout-title">// Import or configure manually</div>
+          <p>The imports already contain the inline code. Only follow the manual instructions if you are building the actions yourself. A second timer runtime can post duplicate messages.</p>
+        </div>
+        <h3 id="upgrade">Update an existing installation</h3>
+        <p>Back up <a href="#files">your data and actions</a>. Exit Streamer.bot, replace the host and dependent modules with matching builds, then restart. If the inline code or triggers changed, review the updated import and update existing actions instead of creating duplicates. Check that Common References still point to the deployed files.</p>
+      </section>
+
+      <section id="timers">
+        <h2>Advanced Timers</h2>
+        <p>Run <strong>Advanced Timers - Open</strong>. The status line shows which services are live and how many viewer messages have arrived. Closing the editor does not stop the scheduler.</p>
+        <h3 id="first-timer">Schedule a first message</h3>
+        <ol>
+          <li>Set <strong>Viewer messages between bot posts</strong> to <code>2</code> and click <strong>Apply</strong>.</li>
+          <li>Click <strong>+ New timer</strong>. Name it <em>Discord invite</em>, enter <code>15</code> minutes and select your services.</li>
+          <li>Choose <strong>Message</strong>, enter the invitation, leave <strong>Enabled</strong> checked and click <strong>Save timer</strong>.</li>
+          <li>Use <strong>Edit</strong> to change a selected timer, <strong>Disable</strong> to pause it without losing settings or <strong>Delete</strong> to remove it.</li>
+        </ol>
+        <p>At 12:15 UTC, if Twitch has two viewer messages and Kick has one, Twitch can receive the invite. Kick waits for its second message and a free minute. Twitch does not receive a duplicate when Kick catches up.</p>
+        <h3 id="timing">Intervals, collisions and quiet chats</h3>
+        <ul>
+          <li>Intervals are whole minutes from 1 to 60, aligned to each UTC hour. A 15-minute timer runs at :00, :15, :30 and :45, not 15 minutes after you click Save. A 60-minute timer runs at :00.</li>
+          <li>One timer runs per minute, possibly on several platforms. At :30, a 10-minute timer goes before a 15-minute timer, which waits until :31 if eligible. Equal intervals follow list order.</li>
+          <li>Quiet channels do not block other timers. Repeated pending slots for the same timer are combined. Pending work expires at the next hour; missed minutes are not replayed. Editing or disabling cancels that timer's pending slot.</li>
+          <li>The minimum defaults to two viewer messages per service, even before the first send. Set it to zero to disable it globally. <strong>Ignore viewer message minimum</strong> bypasses it for one timer, never the live check.</li>
+          <li>Direct sends and observed bot or internal chat messages reset the corresponding counter. Posts from other actions reset it only if the runtime receives the chat event. Going offline clears that service's counter.</li>
+        </ul>
+        <h3 id="delivery">Delivery modes</h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Mode</th><th>What happens</th></tr></thead>
+          <tbody>
+            <tr><td>Message</td><td>Sends plain text to each eligible service, preferring the bot account with broadcaster fallback. YouTube uses the latest monitored broadcast.</td></tr>
+            <tr><td>Announcement</td><td>Requires Twitch. Uses the broadcaster for a Twitch announcement and regular chat for selected Kick and YouTube channels.</td></tr>
+            <tr><td>Action</td><td>Queues one enabled Streamer.bot action by ID for the occurrence. The timer never sends a separate message or retries the same action for a quiet service.</td></tr>
+          </tbody>
+        </table></div>
+        <p>For an action timer, add a condition inside the selected action for each destination. For example, only run the Kick send step when <code>%timerPlatforms%</code> contains <code>Kick</code>. A value of <code>Twitch, YouTube</code> must skip that step. A hard-coded send is not filtered by the timer.</p>
+        <p>The picker checks saved, enabled send steps in <code>Data\actions.json</code>. Its warning is advisory: scripts, nested actions and conditional branches can change what happens. Deleted or disabled actions are skipped and logged. Avoid targeting the runtime or editor itself.</p>
+        <h3 id="timer-wiring">Manual wiring &amp; triggers</h3>
+        <p>Create <strong>Advanced Timers - Runtime</strong> with <strong>Core &gt; C# &gt; Execute C# Code</strong>. Name the code, use <a href="../AdvancedTimers/CPHInline.cs">AdvancedTimers/CPHInline.cs</a>, enable <strong>Precompile on Application Start</strong>, compile and save. Attach all four triggers per service to this same action.</p>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Service</th><th>Activity</th><th>Sync</th><th>Transitions</th></tr></thead>
+          <tbody>
+            <tr><td>Twitch</td><td>Chat Message</td><td>Present Viewers</td><td>Stream Online / Stream Offline</td></tr>
+            <tr><td>Kick</td><td>Chat Message</td><td>Present Viewers</td><td>Stream Online / Stream Offline</td></tr>
+            <tr><td>YouTube</td><td>Message</td><td>Present Viewers</td><td>Broadcast Started / Broadcast Ended</td></tr>
+          </tbody>
+        </table></div>
+        <p>Each service starts offline. Present Viewers supplies <code>isLive</code> when you launch midstream. Test events are ignored. <code>Init()</code> starts the clock; <code>Dispose()</code> stops it. No timed action or startup trigger is needed.</p>
+        <p>Create <strong>Advanced Timers - Open</strong> with <strong>Core &gt; C# &gt; Execute C# Method</strong>. Target the named runtime code and select <code>Open</code>. No platform triggers belong on this action.</p>
+      </section>
+
+      <section id="raids">
+        <h2>Raid Helper</h2>
+        <p>Run <strong>Raid Helper</strong> to find a Twitch channel. Use the connected broadcaster account, not a separate chat bot. Reconnect Twitch if Streamer.bot is missing any of these permissions:</p>
+        <ul>
+          <li><code>user:read:follows</code> &mdash; channels you follow.</li>
+          <li><code>moderator:read:followers</code> &mdash; people following you.</li>
+          <li><code>channel:manage:raids</code> &mdash; start a raid.</li>
+        </ul>
+        <h3 id="raid-views">Following, followers &amp; past raiders</h3>
+        <p><strong>Following</strong> opens by default and lists channels you follow. <strong>Followers</strong> reverses that relationship. <strong>Past raiders</strong> shows people who raided you and are not current followers. A channel you follow may also appear in either of the other views.</p>
+        <p>All lists show live channels first, then offline channels. <strong>Sent</strong> counts your raids to them; <strong>Received</strong> counts their raids to you. Counts use Twitch IDs, not display names. Click <strong>Refresh</strong> to update the current list or repeat a search. Large lists load in batches of 100.</p>
+        <h3 id="raid-search">Search &amp; start a raid</h3>
+        <p>Type at least two characters and pause for 400 ms. Choose one of up to eight live suggestions by clicking or using the arrow keys and Enter. Escape dismisses suggestions. Press Enter with no suggestion selected or click <strong>Search live</strong> for up to 100 live results. Your own channel is excluded.</p>
+        <div class="callout danger"><div class="callout-title">// Both commands start a real raid</div>
+          <p>Selecting a channel is safe. Clicking <strong>Start raid</strong> or right-clicking a live row and choosing <strong>Raid</strong> rechecks live status, then immediately asks Streamer.bot to start the raid by ID. There is no second confirmation. The window closes on success.</p>
+        </div>
+        <h3 id="raid-history">Choose a history source</h3>
+        <p><strong>With StreamTools:</strong> use the smaller <a href="#imports">Raid Helper import</a>. Detection checks for <code>StreamTools.dll</code> in the application directory, its <code>dlls</code> folder or loaded assemblies. Raid Helper reads <code>Data\raid_history.json</code> only. It does not record anything, even if the file is missing or the standalone actions are still enabled.</p>
+        <p><strong>Without StreamTools:</strong> use the full import. The first real raid creates <code>Data\raid_helper_history.json</code>. Test and shared chat guest events are ignored. Matching events with the same user, direction and viewer count within ten seconds are counted once. Switching modes never merges or migrates the files.</p>
+        <h3 id="raid-wiring">Manual wiring &amp; triggers</h3>
+        <p>Create <strong>Raid Helper</strong> with <strong>Core &gt; C# &gt; Execute C# Code</strong>. Name the code, use <a href="../RaidHelper/CPHInline.cs">RaidHelper/CPHInline.cs</a>, compile and save. Its <code>Execute()</code> method opens the window. Only standalone installations need these additional <strong>Execute C# Method</strong> actions targeting the same code:</p>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Action</th><th>Twitch &gt; Raid trigger</th><th>Method</th></tr></thead>
+          <tbody>
+            <tr><td>Incoming Raid</td><td>Raid (leave Min and Max empty)</td><td><code>RecordIncomingRaid</code></td></tr>
+            <tr><td>Raid Ended</td><td>Raid Send</td><td><code>RecordOutgoingRaid</code></td></tr>
+          </tbody>
+        </table></div>
+        <p>Use <strong>Raid Send</strong> rather than Raid Start. A cancelled raid should not count as a completed one.</p>
+      </section>
+
+      <section id="host">
+        <h2>StreamToolsHost</h2>
+        <p>The host is a shared WPF library, not a launcher. Each tool is an independent class library. There is no manifest, registration step or module discovery. An action calls a public entry point in your DLL, and your DLL asks the host to display a window.</p>
+        <h3 id="boundaries">What belongs where?</h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Layer</th><th>Responsibility</th><th>Example</th></tr></thead>
+          <tbody>
+            <tr><td>Inline action</td><td>Read trigger arguments and call Streamer.bot through <code>CPH</code>. Pass values and delegates into the module.</td><td><a href="../RaidHelper/CPHInline.cs">Raid Helper adapter</a></td></tr>
+            <tr><td>Module DLL</td><td>Own the window, validation, application state, network calls and storage.</td><td><a href="../RaidHelper/RaidTool.cs">RaidTool.Open</a> and <a href="../RaidHelper/RaidWindow.cs">RaidWindow</a></td></tr>
+            <tr><td>Host DLL</td><td>Manage one window per ID, its STA thread, dispatcher and shared theme.</td><td><a href="../StreamToolsHost/WindowHost.cs">WindowHost</a></td></tr>
+          </tbody>
+        </table></div>
+        <h3 id="open-window">WindowHost.OpenWindow</h3>
+        <pre data-label="C# // public signature"><code>public static void OpenWindow(
+    string toolId,
+    Func&lt;Window&gt; createWindow,
+    Action&lt;string&gt; logError)</code></pre>
+        <ul>
+          <li><strong>toolId</strong> is a stable, non-empty identifier such as <code>mychannel.session-notes</code>. IDs are trimmed and compared without regard to case. Avoid sharing IDs across tools.</li>
+          <li><strong>createWindow</strong> must construct a fresh, unshown WPF window on the host's thread. Never pass in an existing window, create another <code>Application</code>, call <code>Show()</code> yourself or start a dispatcher loop.</li>
+          <li><strong>logError</strong> receives failures from the window thread. A successful return means the request was queued, not that the window finished loading. Pass a real logger and catch synchronous errors in the adapter.</li>
+        </ul>
+        <p>While the factory is running, a repeated request for the same ID is ignored. After the window opens, another request restores and focuses it. Closing the window releases the ID and shuts down its dispatcher. Hiding it does not release the ID.</p>
+        <h3 id="lifecycle">Window and runtime lifetimes</h3>
+        <p>Use <code>Loaded</code> for asynchronous work and cancel it on <code>Closed</code>. Update controls on their owning dispatcher. Catch errors inside asynchronous event handlers; do not block the UI waiting for network or disk operations. Unsubscribe from shared events when a window closes.</p>
+        <p>If a service must run while the editor is closed, own it in <code>CPHInline.Init()</code> and release it in <code>Dispose()</code>. Enable precompilation for startup. See <a href="../AdvancedTimers/TimerService.cs">TimerService</a> for an example of keeping scheduling separate from rendering. Avoid calling Streamer.bot while holding a lock.</p>
+      </section>
+
+      <section id="create">
+        <h2>Create a module</h2>
+        <p>Build <strong>Session Notes</strong>, a private scratchpad with a Clear button. The notes last until you close the window. The example needs no Twitch account and sends no chat messages.</p>
+        <h3 id="project">1. Create the project</h3>
+        <p>Create a folder named <code>SessionNotes</code> beside <code>StreamToolsHost</code> at the repository root. Add the two files below. The project targets .NET Framework 4.8.1 and C# 7.3. It uses WPF controls from code, so no XAML compiler is needed.</p>
+        <pre data-label="SessionNotes/SessionNotes.csproj"><code>&lt;Project Sdk="Microsoft.NET.Sdk"&gt;
+  &lt;PropertyGroup&gt;
+    &lt;TargetFramework&gt;net481&lt;/TargetFramework&gt;
+    &lt;LangVersion&gt;7.3&lt;/LangVersion&gt;
+    &lt;EnableSourceControlManagerQueries&gt;false&lt;/EnableSourceControlManagerQueries&gt;
+  &lt;/PropertyGroup&gt;
+  &lt;ItemGroup&gt;
+    &lt;Compile Remove="CPHInline.cs" /&gt;
+    &lt;ProjectReference Include="../StreamToolsHost/StreamToolsHost.csproj" /&gt;
+    &lt;Reference Include="PresentationCore" /&gt;
+    &lt;Reference Include="PresentationFramework" /&gt;
+    &lt;Reference Include="WindowsBase" /&gt;
+    &lt;Reference Include="System.Xaml" /&gt;
+  &lt;/ItemGroup&gt;
+&lt;/Project&gt;</code></pre>
+        <p>Building outside this repository? Replace the <code>ProjectReference</code> line with a file reference to the host you will deploy. In this example the DLL is under <code>SessionNotes/lib/</code>.</p>
+        <pre data-label="XML // alternative reference"><code>&lt;Reference Include="StreamToolsHost"&gt;
+  &lt;HintPath&gt;lib/StreamToolsHost.dll&lt;/HintPath&gt;
+&lt;/Reference&gt;</code></pre>
+        <h3 id="window">2. Implement the window and entry point</h3>
+        <p>Expose one public method. Keep the window internal to the module. The host namespace is <code>ToolsActions.Hosting</code>, not the DLL name.</p>
+        <pre data-label="SessionNotes/NotesTool.cs"><code>using System;
+using System.Windows;
+using System.Windows.Controls;
+using ToolsActions.Hosting;
+using ToolsActions.Hosting.Theming;
+
+namespace SessionNotes
+{
+    public static class NotesTool
+    {
+        public static void Open(Action&lt;string&gt; logError)
+        {
+            WindowHost.OpenWindow("mychannel.session-notes",
+                () =&gt; new NotesWindow(), logError);
+        }
+    }
+
+    internal sealed class NotesWindow : ThemedWindow
+    {
+        internal NotesWindow()
+        {
+            Title = "Session Notes";
+            Width = 480;
+            Height = 340;
+            var panel = new DockPanel { Margin = new Thickness(18) };
+            var notes = new TextBox
+            {
+                AcceptsReturn = true,
+                TextWrapping = TextWrapping.Wrap,
+                VerticalScrollBarVisibility = ScrollBarVisibility.Auto
+            };
+            var clear = UiFactory.SecondaryButton("Clear notes");
+            clear.Margin = new Thickness(0, 12, 0, 0);
+            clear.Click += (sender, args) =&gt; notes.Clear();
+            DockPanel.SetDock(clear, Dock.Bottom);
+            panel.Children.Add(clear);
+            panel.Children.Add(notes);
+            Content = panel;
+        }
+    }
+}</code></pre>
+        <h3 id="adapter">3. Connect Streamer.bot</h3>
+        <pre data-label="Terminal // repository root"><code>dotnet build SessionNotes/SessionNotes.csproj -c Release</code></pre>
+        <p>Deploy <code>SessionNotes.dll</code> and the shared host from <code>SessionNotes/bin/Release/net481/</code> using the <a href="#deploy">DLL setup steps</a>. Create an action named <strong>Session Notes - Open</strong>. Choose <strong>Core &gt; C# &gt; Execute C# Code</strong> and compile this adapter in Streamer.bot:</p>
+        <pre data-label="SessionNotes/CPHInline.cs"><code>using System;
+using SessionNotes;
+
+public class CPHInline
+{
+    public bool Execute()
+    {
+        try
+        {
+            NotesTool.Open(message =&gt; CPH.LogError("[Notes] " + message));
+            return true;
+        }
+        catch (Exception ex)
+        {
+            CPH.LogError("[Notes] " + ex);
+            return false;
+        }
+    }
+}</code></pre>
+        <p><code>CPH</code> exists only in Streamer.bot. The project deliberately excludes <code>CPHInline.cs</code> from the DLL build so you can keep the adapter beside your source. Do not put the window class into the inline editor.</p>
+        <h3 id="try-notes">4. Check the result</h3>
+        <p>Run the action, type a note and minimize the window. Run it again: the same window should return with the note intact. Test <strong>Clear notes</strong>. Close and reopen the window to verify you get a fresh instance. If a second module focuses this window, check for an ID collision.</p>
+      </section>
+
+      <section id="themes">
+        <h2>Themes &amp; controls</h2>
+        <p>Import <code>ToolsActions.Hosting</code> and <code>ToolsActions.Hosting.Theming</code>. A plain <code>Window</code> gets the palette after its factory returns. Derive from <code>ThemedWindow</code> when you need resources during construction, or for an owned dialog created by your tool.</p>
+        <h3 id="theme-api">Theme engine</h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Member on <code>WindowHost.Theme</code></th><th>Use</th></tr></thead>
+          <tbody>
+            <tr><td><code>SelectedThemeId</code></td><td>The requested ID: <code>auto</code>, <code>dark</code>, <code>light</code> or a custom ID.</td></tr>
+            <tr><td><code>ActiveTheme</code></td><td>The resolved provider. Auto samples Streamer.bot colors with Windows fallbacks.</td></tr>
+            <tr><td><code>AvailableThemes</code></td><td>Snapshot of registered providers. Offer Auto separately when building a picker.</td></tr>
+            <tr><td><code>SetTheme(id, persist)</code></td><td>Updates all attached windows. Persistence defaults to true. False skips the disk write, not the global update.</td></tr>
+            <tr><td><code>RegisterTheme(provider)</code></td><td>Adds or replaces a provider by ID. Register it again each session; only the selected ID is saved.</td></tr>
+            <tr><td><code>ThemeChanged</code></td><td>For custom rendering, marshal changes to the window dispatcher and detach the handler on close.</td></tr>
+            <tr><td><code>Attach(window)</code></td><td>Attach a plain child window on its UI thread. The host already does this for the main window.</td></tr>
+          </tbody>
+        </table></div>
+        <h3 id="palette">Create a custom palette</h3>
+        <p>Clone a built-in palette instead of changing the shared original. Use a unique ID. The following is a method body, not a second inline action. Only change the global selection when the user chooses to.</p>
+        <pre data-label="C# // custom provider"><code>var palette = BuiltInThemes.StreamerBotDark.Palette.Clone();
+palette.ApplyAccent(ThemePalette.Parse("#24D3B5"), true);
+var theme = new CustomThemeProvider(
+    "mychannel.mint", "Mint", true, palette);
+WindowHost.Theme.RegisterTheme(theme);
+WindowHost.Theme.SetTheme(theme.Id, persist: false);</code></pre>
+        <h3 id="controls">UI factory &amp; dynamic resources</h3>
+        <p><a href="../StreamToolsHost/Theming/UiFactory.cs">UiFactory</a> supplies cards, badges, section titles, form labels, button styles, status text and data grids. Use <a href="../StreamToolsHost/Theming/ThemeKeys.cs">ThemeKeys</a> with <code>SetResourceReference</code> to keep custom controls in sync with theme changes.</p>
+        <pre data-label="C# // inside a window constructor"><code>var status = UiFactory.StatusText();
+UiFactory.SetStatus(status, "Connected", StatusTone.Success);
+var card = UiFactory.Card(status);
+card.SetResourceReference(Border.BorderBrushProperty,
+    ThemeKeys.AccentBrush);
+Content = card;</code></pre>
+        <p>For a list, start with <code>UiFactory.CreateDataGrid()</code>, add columns using <code>UiFactory.TextColumn("Channel", "Name")</code> and bind <code>ItemsSource</code> to rows with public properties. See <a href="../AdvancedTimers/TimersWindow.cs">TimersWindow</a> for a complete example.</p>
+      </section>
+
+      <section id="publish">
+        <h2>Test &amp; distribute</h2>
+        <h3 id="github-actions">Pull requests &amp; GitHub releases</h3>
+        <p>Opening, updating or reopening a pull request runs the Windows build and tests for every tracked <code>.csproj</code>. Marking a draft ready for review also runs the checks. Pull requests never publish. To check the same projects and stage local assets without publishing, run <code>bash scripts/build.sh</code>.</p>
+        <p>To publish from GitHub, open <strong>Actions &gt; Build, test and release &gt; Run workflow</strong>. Select the branch, enter an unused tag such as <code>v1.0.0</code> and run the workflow. Once checks pass, GitHub publishes the host and module DLLs, all tracked <code>.sb</code> imports and the theme license as separate downloads for that commit.</p>
+        <h3 id="tests">Run the portable tests</h3>
+        <p>These tests use .NET 10 and exercise scheduling, delivery, persistence, channel lists and raid checks without contacting live services. They do not launch WPF or compile the inline code inside Streamer.bot.</p>
+        <pre data-label="Terminal"><code>dotnet test AdvancedTimers/Tests/AdvancedTimers.Tests.csproj
+dotnet test RaidHelper/Tests/RaidHelper.Tests.csproj</code></pre>
+        <h3 id="checklist">Release checklist</h3>
+        <ol>
+          <li>Test a clean installation and an upgrade on Windows. Check opening twice, reopening after close, switching themes and running alongside another tool.</li>
+          <li>Keep business logic independent of WPF. Test missing data, duplicate events, failed requests and cancellation. Use fake send and raid callbacks instead of real broadcasts.</li>
+          <li>Export actions and dependent methods together from Streamer.bot. Verify references, triggers and startup flags on a second installation. Do not distribute account tokens, local histories or machine-specific settings.</li>
+          <li>Ship the tool DLL, compatible shared host, action export and setup instructions. Include <a href="../StreamToolsHost/LICENSE.StreamTools">LICENSE.StreamTools</a> when redistributing the theme code. List required permissions, storage paths and any additional dependencies.</li>
+        </ol>
+      </section>
+
+      <section id="files">
+        <h2>Data &amp; backups</h2>
+        <p>These paths are relative to the Streamer.bot application directory. Stop Streamer.bot before backing up or restoring files. Keep your action exports with the backup; DLLs do not contain your configured actions.</p>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Path</th><th>Owner and contents</th></tr></thead>
+          <tbody>
+            <tr><td><code>Data\advanced_timers.json</code></td><td>Advanced Timers: timer definitions and viewer minimum. Live flags, counts and queues are not persisted.</td></tr>
+            <tr><td><code>Data\actions.json</code></td><td>Streamer.bot: read by the timer editor to inspect send steps. Manage actions in Streamer.bot.</td></tr>
+            <tr><td><code>Data\raid_history.json</code></td><td>StreamTools: read-only to Raid Helper.</td></tr>
+            <tr><td><code>Data\raid_helper_history.json</code></td><td>Standalone Raid Helper: direction, channel ID, name, viewer count and timestamp. Replacements keep a <code>.bak</code>.</td></tr>
+            <tr><td><code>Data\streamtools_host_theme.txt</code></td><td>Shared host: selected theme ID for all participating tools.</td></tr>
+          </tbody>
+        </table></div>
+      </section>
+
+      <section id="help">
+        <h2>Troubleshooting</h2>
+        <h3 id="references">Missing DLL or C# compile error</h3>
+        <p>Confirm the DLLs are in the running instance's <code>dlls</code> folder, not a build directory. Check Common References and the inline editor's References tab. Remove stale paths from imported code and resolve them against the local installation. Restart after replacing assemblies.</p>
+        <p>If StreamTools reports <code>CS0234</code> for <code>StreamToolsHost.DataFolder</code> or <code>OpenWindow</code>, replace the old host and dependent modules together. Current modules use <code>ToolsActions.Hosting</code> to avoid shadowing the original StreamTools class.</p>
+        <h3 id="timer-help">Timer is silent or posts twice</h3>
+        <p>Check that one runtime is precompiled, the service shows Live, the timer is enabled and the viewer minimum is met. Check the next UTC slot and other queued timers. A simulated event will not make a channel live. For action delivery, verify the action still exists, is enabled and checks <code>%timerPlatforms%</code>.</p>
+        <h3 id="raid-help">Missing channels or raid counts</h3>
+        <p>Check <a href="#raids">Twitch permissions</a> and refresh. If Twitch reports a rate limit, wait before trying again. If counts are zero, check the history source shown in the window, confirm you chose the matching import and verify the recording actions receive real events. A cancelled raid does not count.</p>
+        <h3 id="window-help">The window never appears</h3>
+        <p>Review the Streamer.bot log for your tool ID. Confirm the factory returns a new, unshown window on the host thread and the action calls your public entry point. A window created on another dispatcher cannot be reused. If the issue persists, include the module version, action name and sanitized error in a <a href="https://github.com/hitmanptz/Tools-Actions/issues">GitHub issue</a>.</p>
+      </section>
+      <footer class="docs-footer">
+        <span>TOOLS-ACTIONS // <a href="assets/LICENSE.StreamTools.txt">STREAMTOOLS THEME LICENSE</a></span>
+        <a href="#intro">BACK TO TOP &uarr;</a>
+      </footer>
+    </main>
+    <aside class="toc-sidebar" aria-label="In this section">
+      <div class="toc-title">In this section</div>
+      <ul class="toc-list"></ul>
+    </aside>
+  </div>
+</body>
+</html>
