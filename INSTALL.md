@@ -19,9 +19,11 @@ Then download **both files** in each row that applies to you:
 | I want to install... | Tool DLL | Action import |
 | --- | --- | --- |
 | Advanced Timers | [AdvancedTimers.dll](https://github.com/hitmanptz/Tools-Actions/releases/latest/download/AdvancedTimers.dll) | [advanced-timers.sb](https://github.com/hitmanptz/Tools-Actions/releases/latest/download/advanced-timers.sb) |
-| [Duel Game](DuelGame/README.md) | `DuelGame.dll` | `duel-game.sb` |
+| [Duel Game](https://hitmanptz.github.io/Tools-Actions/#duel-install) | `DuelGame.dll` | `duel-game.sb` |
 | Raid Helper without StreamTools | [RaidHelper.dll](https://github.com/hitmanptz/Tools-Actions/releases/latest/download/RaidHelper.dll) | [raid-helper-full.sb](https://github.com/hitmanptz/Tools-Actions/releases/latest/download/raid-helper-full.sb) |
 | Raid Helper with StreamTools already installed | [RaidHelper.dll](https://github.com/hitmanptz/Tools-Actions/releases/latest/download/RaidHelper.dll) | [raid-helper.sb](https://github.com/hitmanptz/Tools-Actions/releases/latest/download/raid-helper.sb) |
+
+**Duel Game:** Choose a release that lists both Duel Game files and the shared host. The `.sb` file alone won't work. Disable any old actions handling `!duel`, `!accept` or `!reject` before importing.
 
 **Choose only one Raid Helper import.** `StreamToolsHost.dll` is not `StreamTools.dll`. If you're installing these tools for the first time and don't have the separate [StreamTools](https://github.com/hitmanptz/StreamerBot-StreamTools) application, choose `raid-helper-full.sb`. It includes the two actions that record raids. If you already have StreamTools, keep its raid recording actions enabled and choose `raid-helper.sb` instead.
 
@@ -57,7 +59,7 @@ The imports already contain the code and triggers. You don't need to paste C# or
 | Tool | Action to run | What to expect |
 | --- | --- | --- |
 | Advanced Timers | **Advanced Timers - Open** | Click **+ New timer** to get started. Keep exactly one **Advanced Timers - Runtime** action enabled. It runs even when you close the editor. |
-| Duel Game | **Duel Game - Settings** | Set the timeout and messages. Disable duplicate handlers for `!duel`, `!accept` and `!reject`. |
+| Duel Game | **Duel Game - Settings** | Check **Enable duels**, set the timeout and messages, then click **Save settings**. [Verify the four actions and three Twitch commands](https://hitmanptz.github.io/Tools-Actions/#duel-check). |
 | Raid Helper | **Raid Helper** | The **Following** tab opens. Select a live channel to enable **Start raid**. If you imported the full package, keep **Incoming Raid** and **Raid Ended** enabled. |
 
 You can bind any opening action to a hotkey or Stream Deck button. **Don't click Start raid just to test the window**: it starts a real Twitch raid without a second confirmation.

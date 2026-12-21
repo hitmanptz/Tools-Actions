@@ -6,16 +6,19 @@ in one pending challenge. A new challenge can't replace someone else's invitatio
 
 ## Install
 
+Follow the [step-by-step Duel Game installation guide](https://hitmanptz.github.io/Tools-Actions/#duel-install) for the full setup and import checklist.
+
 1. Use `StreamToolsHost.dll`, `DuelGame.dll` and `duel-game.sb` from the same
-   [release](https://github.com/hitmanptz/Tools-Actions/releases/latest).
-   To build locally, run `dotnet build DuelGame/DuelGame.csproj -c Release` and
-   use `DuelGame/bin/Release/net481/` and [actions/duel-game.sb](actions/duel-game.sb).
+   [release](https://github.com/hitmanptz/Tools-Actions/releases/latest). Look under **Assets** for all three files.
 2. Follow the [DLL and Common References setup](../INSTALL.md). Connect Twitch.
 3. Disable any old handlers for `!duel`, `!accept` and `!reject` to avoid duplicate
    replies. Import `duel-game.sb` once and check that the three commands are
    enabled for Twitch chat.
 4. Run **Duel Game - Settings** to customize the game. The window can stay closed
    during play. No additional timer or startup action is required.
+
+To check the installation without recording a win, have one viewer challenge
+another and ask the invited viewer to type `!reject` in Twitch chat.
 
 ## Playing
 
@@ -59,6 +62,10 @@ Wins use the existing persisted Streamer.bot global variables
 the login names match the old keys.
 
 ## Manual setup instead of importing
+
+To build locally, run `dotnet build DuelGame/DuelGame.csproj -c Release` and
+use the DLLs in `DuelGame/bin/Release/net481/`. You can import
+[actions/duel-game.sb](actions/duel-game.sb) or create the actions below, not both.
 
 Create **Duel Game - Settings** with **Core > C# > Execute C# Code**, name it
 `Duel Game`, use [CPHInline.cs](CPHInline.cs), enable **Precompile on Application
