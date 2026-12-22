@@ -85,6 +85,9 @@ If `!song` works but requests fail, check that your Cider build supports
 `/api/v2/amapi/search`, `/api/v2/amapi/catalog/songs/:id`, and the v2 queue
 endpoints for `add-next`, `position`, listing and `move`. If Cider accepts
 a track but can't confirm the order, check the queue rather than resubmitting.
+Look for `[Song Requests] Request: OrderUnconfirmed` in Streamer.bot's log.
+The detail after the dash distinguishes a stale queue snapshot from an HTTP
+error on the queue read or move. Only queue reads are retried.
 If the inline code won't compile, verify both DLLs in Common References.
 Keep Streamer.bot's own `Newtonsoft.Json` assembly. If a request times out,
 check the queue before retrying to avoid duplicates.

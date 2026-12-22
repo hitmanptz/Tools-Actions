@@ -72,7 +72,7 @@ namespace SongRequests
             }
             catch (Cider.Notice notice)
             {
-                log("Request: " + notice.Message);
+                log("Request: " + notice.Message + (notice.Detail == null ? "" : " - " + notice.Detail));
                 return current.Render(notice.Message, user);
             }
             catch (Exception ex)

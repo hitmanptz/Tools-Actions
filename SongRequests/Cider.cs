@@ -4,6 +4,7 @@ using System.Net;
 using System.Net.Http;
 using System.Text;
 using System.Text.RegularExpressions;
+using System.Threading;
 using Newtonsoft.Json.Linq;
 
 namespace SongRequests
@@ -31,7 +32,8 @@ namespace SongRequests
 
         internal sealed class Notice : Exception
         {
-            internal Notice(string key) : base(key) { }
+            internal string Detail { get; }
+            internal Notice(string key, string detail = null) : base(key) { Detail = detail; }
         }
 
         private JObject Call(string path, JObject body = null)
@@ -46,16 +48,19 @@ namespace SongRequests
                     request.Content = new StringContent(body.ToString(), Encoding.UTF8, "application/json");
                 using (var response = http.SendAsync(request).GetAwaiter().GetResult())
                 {
-                    if (response.StatusCode == HttpStatusCode.Unauthorized || response.StatusCode == HttpStatusCode.Forbidden)
-                        throw new Notice("AccessDenied");
-                    if (response.StatusCode == HttpStatusCode.NotFound && path.StartsWith("amapi/catalog/"))
-                        throw new Notice("NoMatch");
                     if (!response.IsSuccessStatusCode)
-                        throw new Notice("Failed");
+                    {
+                        var detail = path.Split('?')[0] + " HTTP " + (int)response.StatusCode;
+                        if (response.StatusCode == HttpStatusCode.Unauthorized || response.StatusCode == HttpStatusCode.Forbidden)
+                            throw new Notice("AccessDenied", detail);
+                        if (response.StatusCode == HttpStatusCode.NotFound && path.StartsWith("amapi/catalog/"))
+                            throw new Notice("NoMatch");
+                        throw new Notice("Failed", detail);
+                    }
                     var text = response.Content.ReadAsStringAsync().GetAwaiter().GetResult();
                     var result = string.IsNullOrWhiteSpace(text) ? new JObject() : JObject.Parse(text);
                     if (result["error"] is JObject || (bool?)result["success"] == false)
-                        throw new Notice("Failed");
+                        throw new Notice("Failed", path.Split('?')[0] + " returned an error");
                     return result;
                 }
             }
@@ -106,11 +111,11 @@ namespace SongRequests
                 {
                     PlaceAfterRequests(id, pending);
                 }
-                catch (Exception)
+                catch (Exception ex)
                 {
                     // Cider already accepted the track. Retrying could duplicate it.
                     pending.Insert(0, id);
-                    throw new Notice("OrderUnconfirmed");
+                    throw new Notice("OrderUnconfirmed", (ex as Notice)?.Detail ?? ex.GetType().Name);
                 }
             }
             pending.Add(id);
@@ -119,27 +124,43 @@ namespace SongRequests
 
         private void PlaceAfterRequests(string id, List<string> pending)
         {
-            var position = (int?)Call("queue/position").SelectToken("data.position");
-            if (!position.HasValue || position < -1) throw new Notice("Failed");
-            int first = position.Value + 1;
-            var waiting = new List<string>();
-            using (var entries = Upcoming(position.Value, pending.Count + 1).GetEnumerator())
+            // Cider can acknowledge add-next before the queue snapshot changes.
+            // Retry only the reads, never an insertion or a move.
+            const int maxReads = 5;
+            for (int attempt = 1; ; attempt++)
             {
-                if (!entries.MoveNext() || entries.Current != id) throw new Notice("Failed");
-                // Ignore requests that have played, been skipped or been removed.
-                int cursor = 0;
-                while (entries.MoveNext())
+                if (attempt > 1) Thread.Sleep(100 << (attempt - 2));
+                var position = (int?)Call("queue/position").SelectToken("data.position");
+                if (!position.HasValue || position < -1)
+                    throw new Notice("Failed", "queue/position missing or invalid data.position");
+                var waiting = new List<string>();
+                int cursor = 0, inserted = -1, read = 0;
+                foreach (var entry in Upcoming(position.Value, pending.Count + 1))
                 {
-                    int index = pending.IndexOf(entries.Current, cursor);
+                    read++;
+                    if (inserted < 0 && entry == id)
+                    {
+                        inserted = waiting.Count;
+                        continue;
+                    }
+                    // Only follow the consecutive viewer block, not later playlist matches.
+                    int index = pending.IndexOf(entry, cursor);
                     if (index < 0) break;
-                    waiting.Add(entries.Current);
+                    waiting.Add(entry);
                     cursor = index + 1;
                 }
+                if (inserted >= 0)
+                {
+                    pending.Clear();
+                    pending.AddRange(waiting);
+                    int first = position.Value + 1;
+                    if (inserted < waiting.Count)
+                        Call("queue/move", new JObject { ["from"] = first + inserted, ["to"] = first + waiting.Count });
+                    return;
+                }
+                if (attempt == maxReads)
+                    throw new Notice("Failed", $"queue: requested catalog ID not visible after {maxReads} reads (position {position}, read {read}, matched {waiting.Count})");
             }
-            pending.Clear();
-            pending.AddRange(waiting);
-            if (waiting.Count > 0)
-                Call("queue/move", new JObject { ["from"] = first, ["to"] = first + waiting.Count });
         }
 
         private IEnumerable<string> Upcoming(int position, int count)
@@ -147,13 +168,29 @@ namespace SongRequests
             int offset = position + 1;
             while (count > 0)
             {
-                int limit = Math.Min(200, count);
+                int limit = Math.Min(25, count);
                 var page = Call($"queue?offset={offset}&limit={limit}");
-                var items = page.SelectToken("data.items") as JArray;
-                if (items == null || (int?)page.SelectToken("data.position") != position ||
-                    ((int?)page.SelectToken("meta.offset") ?? offset) != offset)
-                    throw new Notice("Failed");
-                foreach (var item in items) yield return (string)item.SelectToken("track.id");
+                var items = page["data"] as JArray ?? page.SelectToken("data.items") as JArray;
+                if (items == null) throw new Notice("Failed", "queue: missing data.items");
+                var snapshot = page["data"] as JObject;
+                var reported = (int?)snapshot?["position"];
+                if (reported.HasValue && reported != position)
+                {
+                    // If playback changed before the first page, retry from the new playhead.
+                    if (offset == position + 1) yield break;
+                    throw new Notice("Failed", $"queue: playback advanced from {position} to {reported}");
+                }
+                if (((int?)page.SelectToken("meta.offset") ?? offset) != offset)
+                    throw new Notice("Failed", $"queue: unexpected offset, requested {offset}");
+                foreach (var item in items)
+                {
+                    var track = (item as JObject)?["track"] as JObject ?? item as JObject;
+                    var parameters = track?.SelectToken("attributes.playParams") as JObject;
+                    var catalogId = (string)parameters?["catalogId"] ?? (string)track?["catalogId"];
+                    var trackId = (string)track?["id"];
+                    var playId = (string)parameters?["id"];
+                    yield return catalogId ?? (long.TryParse(trackId, out _) ? trackId : playId ?? trackId);
+                }
                 if (items.Count < limit) yield break;
                 offset += items.Count;
                 count -= items.Count;
