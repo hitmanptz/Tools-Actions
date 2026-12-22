@@ -13,6 +13,7 @@ The windowed tools share one copy of **StreamToolsHost**. Standalone actions nee
 - **[Advanced Timers](https://hitmanptz.github.io/Tools-Actions/#timers)** – Schedule messages on Twitch, Kick and YouTube. Wait for viewer activity between posts, bypass the minimum for individual timers, send Twitch announcements or run an existing Streamer.bot action. Timers keep running when you close the editor.
 - **[Raid Helper](https://hitmanptz.github.io/Tools-Actions/#raids)** – Browse channels you follow, your followers and past raiders. Search live Twitch channels, compare raids sent and received, and start a raid. Use your existing [StreamTools](https://github.com/hitmanptz/StreamerBot-StreamTools) history or track raids independently.
 - **[Duel Game](https://hitmanptz.github.io/Tools-Actions/#duel-game)** – Challenge a Twitch viewer with `!duel @user`, respond with `!accept` or `!reject` and track head-to-head wins. [Install Duel Game](https://hitmanptz.github.io/Tools-Actions/#duel-install) to customize the chat messages and timeout.
+- **[Song Requests for Cider](SongRequests/README.md)** – Queue tracks with `!sr`, check the current song with `!song` or check whether requests are open with `!srstatus`. Manage the Cider token, request switch and replies in one window.
 
 ---
 

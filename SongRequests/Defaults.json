@@ -1,0 +1,18 @@
+{
+  "Enabled": true,
+  "Messages": {
+    "NowPlaying": "{title} - {artist}",
+    "Queued": "Added to the queue: {title} - {artist}",
+    "OrderUnconfirmed": "Cider added the song but couldn't confirm its place in the queue. Please don't request it again.",
+    "Open": "Song requests are open. Use !sr Song Title - Artist or paste a song link after !sr.",
+    "Closed": "Song requests are closed.",
+    "Usage": "Use !sr Song Title - Artist, an Apple Music song link or a Spotify track link.",
+    "NoMatch": "No matching song in Apple Music. Try a direct Apple Music song link.",
+    "AppleLink": "Please link an individual Apple Music song, not an album or playlist.",
+    "SpotifyLink": "Please use an open.spotify.com track link.",
+    "SpotifyUnavailable": "Could not match that Spotify track. Try !sr Song Title - Artist.",
+    "NotConfigured": "Song requests aren't configured yet.",
+    "AccessDenied": "Cider denied access. Please let the streamer know.",
+    "Failed": "Could not confirm the request. Check Cider's queue before trying again."
+  }
+}
