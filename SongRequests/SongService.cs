@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.Net.Http;
+using System.Threading;
 
 namespace SongRequests
 {
@@ -11,6 +13,10 @@ namespace SongRequests
         private readonly Action<string> log;
         private readonly HttpClient http;
         private volatile Settings settings;
+        private readonly List<string> pending = new List<string>();
+        private readonly object requestOrder = new object();
+        private long issued;
+        private long serving;
 
         internal SongService(string path, Func<string, string> protect, Func<string, string> unprotect,
             Action<string> log, HttpClient http = null)
@@ -52,9 +58,16 @@ namespace SongRequests
             var current = settings;
             if (!current.Enabled) return current.Render("Closed", user);
             if (string.IsNullOrWhiteSpace(input)) return current.Render("Usage", user);
+            // Take a turn before resolving links so slow Spotify lookups cannot
+            // be overtaken by later Apple Music requests. !song never waits here.
+            long ticket = Interlocked.Increment(ref issued) - 1;
+            lock (requestOrder)
+                while (ticket != serving) Monitor.Wait(requestOrder);
             try
             {
-                var song = Connect(current).Queue(input);
+                current = settings;
+                if (!current.Enabled) return current.Render("Closed", user);
+                var song = Connect(current).Queue(input, pending);
                 return current.Render("Queued", user, song);
             }
             catch (Cider.Notice notice)
@@ -66,6 +79,14 @@ namespace SongRequests
             {
                 log("Request: " + ex.GetType().Name);
                 return current.Render("Failed", user);
+            }
+            finally
+            {
+                lock (requestOrder)
+                {
+                    serving++;
+                    Monitor.PulseAll(requestOrder);
+                }
             }
         }
 

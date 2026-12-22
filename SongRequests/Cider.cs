@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Net;
 using System.Net.Http;
 using System.Text;
@@ -66,7 +67,7 @@ namespace SongRequests
             return Track.Read(data?["attributes"] as JObject ?? data?["nowPlaying"] as JObject ?? data);
         }
 
-        internal Track Queue(string input)
+        internal Track Queue(string input, List<string> pending)
         {
             input = (input ?? "").Trim();
             if (input.Length == 0 || input.Length > 500 || input.Contains("\n") || input.Contains("\r"))
@@ -96,8 +97,67 @@ namespace SongRequests
             if (track == null || !Regex.IsMatch(id ?? "", @"\A[0-9]{1,20}\z") || (string)song["type"] != "songs")
                 throw new Notice("NoMatch");
 
-            Call("queue/add-later", new JObject { ["type"] = "songs", ["id"] = id });
+            Call("queue/add-next", new JObject { ["type"] = "songs", ["id"] = id });
+            // Play Next inserts at the front. Move only the new entry past the
+            // viewer tracks still waiting, never past the rest of the playlist.
+            if (pending.Count > 0)
+            {
+                try
+                {
+                    PlaceAfterRequests(id, pending);
+                }
+                catch (Exception)
+                {
+                    // Cider already accepted the track. Retrying could duplicate it.
+                    pending.Insert(0, id);
+                    throw new Notice("OrderUnconfirmed");
+                }
+            }
+            pending.Add(id);
             return track;
+        }
+
+        private void PlaceAfterRequests(string id, List<string> pending)
+        {
+            var position = (int?)Call("queue/position").SelectToken("data.position");
+            if (!position.HasValue || position < -1) throw new Notice("Failed");
+            int first = position.Value + 1;
+            var waiting = new List<string>();
+            using (var entries = Upcoming(position.Value, pending.Count + 1).GetEnumerator())
+            {
+                if (!entries.MoveNext() || entries.Current != id) throw new Notice("Failed");
+                // Ignore requests that have played, been skipped or been removed.
+                int cursor = 0;
+                while (entries.MoveNext())
+                {
+                    int index = pending.IndexOf(entries.Current, cursor);
+                    if (index < 0) break;
+                    waiting.Add(entries.Current);
+                    cursor = index + 1;
+                }
+            }
+            pending.Clear();
+            pending.AddRange(waiting);
+            if (waiting.Count > 0)
+                Call("queue/move", new JObject { ["from"] = first, ["to"] = first + waiting.Count });
+        }
+
+        private IEnumerable<string> Upcoming(int position, int count)
+        {
+            int offset = position + 1;
+            while (count > 0)
+            {
+                int limit = Math.Min(200, count);
+                var page = Call($"queue?offset={offset}&limit={limit}");
+                var items = page.SelectToken("data.items") as JArray;
+                if (items == null || (int?)page.SelectToken("data.position") != position ||
+                    ((int?)page.SelectToken("meta.offset") ?? offset) != offset)
+                    throw new Notice("Failed");
+                foreach (var item in items) yield return (string)item.SelectToken("track.id");
+                if (items.Count < limit) yield break;
+                offset += items.Count;
+                count -= items.Count;
+            }
         }
 
         private JObject AppleSong(Uri link)

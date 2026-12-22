@@ -249,7 +249,7 @@
 
       <section id="song-requests">
         <h2>Song Requests for Cider</h2>
-        <p>Use <code>!sr</code> in Twitch chat to append a song to Cider's queue without interrupting playback. <code>!song</code> reports only the current track and stays silent if none is available. <code>!srstatus</code> reports whether requests are open.</p>
+        <p>Use <code>!sr</code> in Twitch chat to play requests after the current song, in arrival order, before Cider resumes the playlist. <code>!song</code> reports only the current track and stays silent if none is available. <code>!srstatus</code> reports whether requests are open.</p>
         <h3 id="cider-install">Connect Cider and Streamer.bot</h3>
         <ol>
           <li>Run Cider with Apple Music on the same PC as Streamer.bot. In <strong>Settings &gt; Connectivity &gt; API Tokens</strong>, create a token with <strong>Playback</strong>, <strong>Library</strong> and <strong>Queue</strong> access.</li>
@@ -261,6 +261,7 @@
         <p>Turn requests off and save to stop new requests. This does not clear the queue or disable <code>!song</code>. Use <code>{user}</code> in any reply and <code>{title}</code> or <code>{artist}</code> in current-track and queued messages. Leave a reply blank to silence it.</p>
         <p>Leave the token field blank to keep the saved token. To change it, paste a replacement and save. To clear it, select <strong>Remove saved token</strong> and save. See the <a href="../SongRequests/README.md">module guide</a> for troubleshooting.</p>
         <h3 id="cider-requests">Request a track</h3>
+        <p><strong>Current song &rarr; Viewer 1 &rarr; Viewer 2 &rarr; Next playlist song.</strong> A new request goes behind any viewer requests still waiting. Restarting Streamer.bot resets request tracking but leaves the Cider queue intact.</p>
         <ul>
           <li><code>!sr Never Gonna Give You Up - Rick Astley</code> searches your Apple Music storefront for a matching title and artist.</li>
           <li><code>!sr</code> followed by an Apple Music song link selects that track. Album links must include the song ID in the <code>i</code> parameter.</li>

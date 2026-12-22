@@ -1,7 +1,8 @@
 # Song Requests for Cider
 
-`!sr` adds one Apple Music song to the **end** of Cider's queue. It doesn't
-replace the current track, clear the queue or start playback. `!song` only
+`!sr` places viewer requests **after the current track and before the rest of
+the playlist**, in the order viewers requested them. It doesn't interrupt
+playback, clear the queue or start playback. `!song` only
 reports the current title and artist. `!srstatus` tells viewers whether
 requests are open. All three commands share one DLL and settings window.
 
@@ -45,6 +46,15 @@ doesn't use the old `CIDER_API_TOKEN` variable. Keep the settings file private.
 
 ## Request a song
 
+For example, if a playlist is playing A with B and C coming up, and viewers
+request X and then Y, the order is **A → X → Y → B → C**. If someone requests
+Z while X plays, it goes after Y. Cider resumes the playlist automatically.
+
+The module tracks requests in memory and checks Cider's upcoming tracks when
+placing the next request. Restarting Streamer.bot or recompiling the action
+resets that tracking, not Cider's queue. Manually reordering or shuffling
+tracks can break the consecutive block of viewer requests.
+
 ```text
 !sr Never Gonna Give You Up - Rick Astley
 !sr https://music.apple.com/us/song/never-gonna-give-you-up/1559885421
@@ -66,13 +76,15 @@ doesn't use the old `CIDER_API_TOKEN` variable. Keep the settings file private.
 ## Check the setup
 
 Send `!sr` without arguments for usage instructions. To verify playback, start
-a song in Cider, submit a request and check the end of the queue. Configure
+a playlist in Cider, submit two requests and check the next two slots. Configure
 permissions and cooldowns in Streamer.bot's **Commands** panel. The import
 allows Twitch chat requests without a cooldown by default.
 
 If Cider denies access, check the token permissions and save a replacement.
 If `!song` works but requests fail, check that your Cider build supports
-`/api/v2/amapi/search`, `/api/v2/amapi/catalog/songs/:id` and `/api/v2/queue/add-later`.
+`/api/v2/amapi/search`, `/api/v2/amapi/catalog/songs/:id`, and the v2 queue
+endpoints for `add-next`, `position`, listing and `move`. If Cider accepts
+a track but can't confirm the order, check the queue rather than resubmitting.
 If the inline code won't compile, verify both DLLs in Common References.
 Keep Streamer.bot's own `Newtonsoft.Json` assembly. If a request times out,
 check the queue before retrying to avoid duplicates.

@@ -89,6 +89,7 @@ namespace SongRequests
             body.Children.Add(StatusText("Use {user} for the viewer. Leave a reply blank to mute it. Turning requests off keeps !song available."));
             Add(body, current, "NowPlaying", "!song  /  Current track   {title}  {artist}");
             Add(body, current, "Queued", "!sr  /  Added to queue   {title}  {artist}");
+            Add(body, current, "OrderUnconfirmed", "Added but queue order not confirmed");
             Add(body, current, "Open", "!srstatus  /  Requests open");
             Add(body, current, "Closed", "!sr and !srstatus  /  Requests closed");
             Add(body, current, "Usage", "Usage and invalid input");

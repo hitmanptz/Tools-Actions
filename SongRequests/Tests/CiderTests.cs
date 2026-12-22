@@ -14,6 +14,7 @@ public sealed class CiderTests : HttpMessageHandler
     private const string Song = """{"type":"songs","id":"123","attributes":{"name":"One More Time","artistName":"Daft Punk"}}""";
     private const string Link = "https://open.spotify.com/track/4uLU6hMCjMI75M1A2tKUQC";
     private readonly Queue<(string path, string body, HttpStatusCode status)> responses = new();
+    private readonly List<string> pending = new();
     private Cider Service(string token = "offline-test") => new Cider(token, new HttpClient(this, false));
 
     private void Expect(string path, string body, HttpStatusCode status = HttpStatusCode.OK) =>
@@ -32,7 +33,7 @@ public sealed class CiderTests : HttpMessageHandler
             Assert.Equal("http://127.0.0.1:10767/api/v2/" + path, request.RequestUri.AbsoluteUri);
             Assert.Equal("offline-test", Assert.Single(request.Headers.GetValues("apptoken")));
         }
-        if (path == "queue/add-later")
+        if (path == "queue/add-next")
         {
             Assert.Equal(HttpMethod.Post, request.Method);
             var payload = JObject.Parse(await request.Content.ReadAsStringAsync(cancellation));
@@ -48,11 +49,11 @@ public sealed class CiderTests : HttpMessageHandler
             "{\"data\":{\"results\":{\"songs\":{\"data\":[" + Song.Replace("Daft Punk", "Other") + "," + Song + "]}}}}");
 
     [Fact]
-    public void SearchSkipsWrongArtistAndAppendsOnce()
+    public void SearchSkipsWrongArtistAndInsertsOnce()
     {
         ExpectSearch();
-        Expect("queue/add-later", "");
-        var track = Service().Queue("One More Time - Daft Punk");
+        Expect("queue/add-next", "");
+        var track = Service().Queue("One More Time - Daft Punk", pending);
         Assert.Equal("One More Time", track.Title);
         Assert.Equal("Daft Punk", track.Artist);
         Assert.Empty(responses);
@@ -65,8 +66,8 @@ public sealed class CiderTests : HttpMessageHandler
     public void AppleLinksVerifySongNotAlbum(string input)
     {
         Expect("amapi/catalog/songs/123", "{\"data\":{\"data\":[" + Song + "]}}");
-        Expect("queue/add-later", "{\"data\":{}}");
-        Service().Queue(input);
+        Expect("queue/add-next", "{\"data\":{}}");
+        Service().Queue(input, pending);
         Assert.Empty(responses);
     }
 
@@ -75,8 +76,8 @@ public sealed class CiderTests : HttpMessageHandler
     {
         Expect(Link, """<meta property="og:title" content="One More Time"/><meta name="music:musician_description" content="Daft Punk"/>""");
         ExpectSearch();
-        Expect("queue/add-later", "");
-        Service().Queue(Link.Replace("/track/", "/intl-pt/track/") + "?si=unused");
+        Expect("queue/add-next", "");
+        Service().Queue(Link.Replace("/track/", "/intl-pt/track/") + "?si=unused", pending);
         Assert.Empty(responses);
     }
 
@@ -88,13 +89,13 @@ public sealed class CiderTests : HttpMessageHandler
     [InlineData("https://music.apple.com.example.com/song/123")]
     [InlineData("https://127.0.0.1:10767/api/v2/playback/play")]
     public void UnsupportedInputMakesNoRequest(string input) =>
-        Assert.Throws<Cider.Notice>(() => Service().Queue(input));
+        Assert.Throws<Cider.Notice>(() => Service().Queue(input, pending));
 
     [Fact]
     public void SpotifyWithoutArtistDoesNotQueue()
     {
         Expect(Link, """<meta property="og:title" content="One More Time"/>""");
-        Assert.Throws<Cider.Notice>(() => Service().Queue(Link));
+        Assert.Throws<Cider.Notice>(() => Service().Queue(Link, pending));
     }
 
     [Fact]
@@ -102,15 +103,15 @@ public sealed class CiderTests : HttpMessageHandler
     {
         Expect("amapi/search?types=songs&limit=25&term=One%20More%20Time%20Other",
             "{\"data\":{\"results\":{\"songs\":{\"data\":[" + Song + "]}}}}");
-        Assert.Throws<Cider.Notice>(() => Service().Queue("One More Time - Other"));
+        Assert.Throws<Cider.Notice>(() => Service().Queue("One More Time - Other", pending));
     }
 
     [Fact]
     public void QueueDenialDoesNotExposeResponseOrRetry()
     {
         ExpectSearch();
-        Expect("queue/add-later", "private error details", HttpStatusCode.Forbidden);
-        var error = Assert.Throws<Cider.Notice>(() => Service().Queue("One More Time - Daft Punk"));
+        Expect("queue/add-next", "private error details", HttpStatusCode.Forbidden);
+        var error = Assert.Throws<Cider.Notice>(() => Service().Queue("One More Time - Daft Punk", pending));
         Assert.DoesNotContain("private", error.Message);
         Assert.Empty(responses);
     }
@@ -129,7 +130,7 @@ public sealed class CiderTests : HttpMessageHandler
 
     [Fact]
     public void MissingTokenMakesNoCiderRequest() =>
-        Assert.Throws<Cider.Notice>(() => Service("").Queue("Title - Artist"));
+        Assert.Throws<Cider.Notice>(() => Service("").Queue("Title - Artist", pending));
 
     private readonly DirectoryInfo folder = Directory.CreateTempSubdirectory();
     private string FilePath => Path.Combine(folder.FullName, "song_requests.json");
@@ -177,7 +178,7 @@ public sealed class CiderTests : HttpMessageHandler
         service = CreateService();
         Assert.Equal(edited.Messages["Open"], service.Status("Bob"));
         ExpectSearch();
-        Expect("queue/add-later", "");
+        Expect("queue/add-next", "");
         Assert.Equal("Alice: Daft Punk / One More Time", service.Request("One More Time - Daft Punk", "Alice"));
         service.Save(Settings.Defaults(), "", true);
         Assert.Null(Settings.Load(FilePath).ProtectedToken);

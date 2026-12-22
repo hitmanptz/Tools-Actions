@@ -3,6 +3,7 @@
   "Messages": {
     "NowPlaying": "{title} - {artist}",
     "Queued": "Added to the queue: {title} - {artist}",
+    "OrderUnconfirmed": "Cider added the song but couldn't confirm its place in the queue. Please don't request it again.",
     "Open": "Song requests are open. Use !sr Song Title - Artist or paste a song link after !sr.",
     "Closed": "Song requests are closed.",
     "Usage": "Use !sr Song Title - Artist, an Apple Music song link or a Spotify track link.",
