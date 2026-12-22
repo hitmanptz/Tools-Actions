@@ -44,6 +44,7 @@
           <a class="nav-link" href="#timers">Advanced Timers</a>
           <a class="nav-link" href="#raids">Raid Helper</a>
           <a class="nav-link" href="#duel-game">Duel Game</a>
+          <a class="nav-link" href="#song-requests">Song Requests for Cider</a>
         </div>
         <div class="nav-group">
           <div class="nav-group-title">Standalone actions</div>
@@ -89,6 +90,11 @@
             <div class="card-title">Duel Game &rarr;</div>
             <p class="card-desc">Challenge a viewer in chat, customize the replies and track wins against each opponent.</p>
           </a>
+          <a class="cyber-card" href="#song-requests">
+            <div class="card-eyebrow">04 // Twitch + Cider</div>
+            <div class="card-title">Song Requests &rarr;</div>
+            <p class="card-desc">Queue Apple Music songs from chat, announce the current track and open or close requests.</p>
+          </a>
           <a class="cyber-card" href="#ad-notifications">
             <div class="card-eyebrow">Standalone action // Twitch</div>
             <div class="card-title">Ad Notifications &rarr;</div>
@@ -104,7 +110,7 @@
         <h2>Installation &amp; setup</h2>
         <p>Use Streamer.bot 1.0+ on Windows with .NET Framework 4.8.1. For Kick, use a version with Kick support. Connect the broadcaster accounts you plan to use.</p>
         <h3 id="imports">Download files &amp; action imports</h3>
-        <p>Only installing <strong>Ad Notifications</strong>? Skip the DLL steps and <a href="#ad-notifications">import the standalone action</a>.</p>
+        <p>For <a href="#ad-notifications">Ad Notifications</a>, skip the DLL steps and follow the standalone action instructions.</p>
         <p>Open <a href="https://github.com/hitmanptz/Tools-Actions/releases/latest">the latest release</a> and expand <strong>Assets</strong>, or use the direct links below. Skip the source code archives.</p>
         <p>First download <strong><a href="https://github.com/hitmanptz/Tools-Actions/releases/latest/download/StreamToolsHost.dll">StreamToolsHost.dll</a></strong> once. Then download the tool DLL and action import for each tool you want.</p>
         <div class="table-wrap"><table>
@@ -112,6 +118,7 @@
           <tbody>
             <tr><td>Advanced Timers</td><td><a href="https://github.com/hitmanptz/Tools-Actions/releases/latest/download/AdvancedTimers.dll">AdvancedTimers.dll</a></td><td><a href="https://github.com/hitmanptz/Tools-Actions/releases/latest/download/advanced-timers.sb">advanced-timers.sb</a></td></tr>
             <tr><td><a href="#duel-install">Duel Game</a></td><td><code>DuelGame.dll</code></td><td><code>duel-game.sb</code></td></tr>
+            <tr><td><a href="#cider-install">Song Requests for Cider</a></td><td><code>SongRequests.dll</code></td><td><code>song-requests.sb</code></td></tr>
             <tr><td>Standalone Raid Helper</td><td><a href="https://github.com/hitmanptz/Tools-Actions/releases/latest/download/RaidHelper.dll">RaidHelper.dll</a></td><td><a href="https://github.com/hitmanptz/Tools-Actions/releases/latest/download/raid-helper-full.sb">raid-helper-full.sb</a></td></tr>
             <tr><td>Raid Helper with StreamTools</td><td><a href="https://github.com/hitmanptz/Tools-Actions/releases/latest/download/RaidHelper.dll">RaidHelper.dll</a></td><td><a href="https://github.com/hitmanptz/Tools-Actions/releases/latest/download/raid-helper.sb">raid-helper.sb</a></td></tr>
           </tbody>
@@ -124,7 +131,7 @@
           <li class="step-item"><div class="step-title">Close Streamer.bot</div>Open the folder containing <code>Streamer.bot.exe</code>. Copy the downloaded DLLs into the <code>dlls</code> folder there. Create it if needed. Leave the <code>.sb</code> files in Downloads. If Windows blocked a trusted release DLL, right-click it and select <strong>Properties &gt; Unblock &gt; Apply</strong>.</li>
           <li class="step-item"><div class="step-title">Register references</div>Start Streamer.bot. Open <strong>Settings &gt; C# Compile Settings &gt; Common References</strong> and add the host and each tool DLL from the <code>dlls</code> folder.</li>
           <li class="step-item"><div class="step-title">Import actions</div>Click <strong>Import</strong> in the toolbar, drag in one <code>.sb</code> file, review the actions and click <strong>Import</strong>. Repeat for each tool. The code and triggers are included. Skip manual setup to avoid duplicate actions.</li>
-          <li class="step-item"><div class="step-title">Open the tool</div>Run <strong>Advanced Timers - Open</strong>, <strong>Raid Helper</strong> or <strong>Duel Game - Settings</strong>. Keep one <strong>Advanced Timers - Runtime</strong> enabled if you use timers. You can bind the opening actions to hotkeys or Stream Deck buttons.</li>
+          <li class="step-item"><div class="step-title">Open the tool</div>Run <strong>Advanced Timers - Open</strong>, <strong>Raid Helper</strong>, <strong>Duel Game - Settings</strong> or <strong>Song Requests - Settings</strong>. Keep one <strong>Advanced Timers - Runtime</strong> enabled if you use timers. You can bind the opening actions to hotkeys or Stream Deck buttons.</li>
         </ol>
         <h3 id="upgrade">Update an existing installation</h3>
         <p>Back up <a href="#files">your data and actions</a>. Exit Streamer.bot, replace the host and dependent modules with matching builds, then restart. If the inline code or triggers changed, review the updated import and update existing actions instead of creating duplicates. Check that Common References still point to the deployed files.</p>
@@ -238,6 +245,28 @@
           <li>Result: <code>{0} wins! That's {2} wins against {1}.</code></li>
         </ul>
         <p>Click <strong>Save settings</strong> to apply changes. <strong>Restore defaults</strong> fills the editor without saving. For manual setup and the full placeholder list, see the <a href="../DuelGame/README.md">Duel Game guide</a>.</p>
+      </section>
+
+      <section id="song-requests">
+        <h2>Song Requests for Cider</h2>
+        <p>Use <code>!sr</code> in Twitch chat to append a song to Cider's queue without interrupting playback. <code>!song</code> reports only the current track and stays silent if none is available. <code>!srstatus</code> reports whether requests are open.</p>
+        <h3 id="cider-install">Connect Cider and Streamer.bot</h3>
+        <ol>
+          <li>Run Cider with Apple Music on the same PC as Streamer.bot. In <strong>Settings &gt; Connectivity &gt; API Tokens</strong>, create a token with <strong>Playback</strong>, <strong>Library</strong> and <strong>Queue</strong> access.</li>
+          <li>Get <code>StreamToolsHost.dll</code>, <code>SongRequests.dll</code> and <code>song-requests.sb</code> from the same <a href="https://github.com/hitmanptz/Tools-Actions/releases/latest">release</a>. <a href="#deploy">Install both DLLs</a> and add them to Common References.</li>
+          <li>Connect Twitch, disable any old handlers for the three commands and import <code>song-requests.sb</code> once. It includes all three commands and the settings action.</li>
+          <li>Run <strong>Song Requests - Settings</strong>. Paste the token in the masked field, select <strong>Enable song requests</strong> and click <strong>Save settings</strong>. Keep the settings action enabled; the window can stay closed.</li>
+        </ol>
+        <h3 id="cider-settings">Requests and chat messages</h3>
+        <p>Turn requests off and save to stop new requests. This does not clear the queue or disable <code>!song</code>. Use <code>{user}</code> in any reply and <code>{title}</code> or <code>{artist}</code> in current-track and queued messages. Leave a reply blank to silence it.</p>
+        <p>Leave the token field blank to keep the saved token. To change it, paste a replacement and save. To clear it, select <strong>Remove saved token</strong> and save. See the <a href="../SongRequests/README.md">module guide</a> for troubleshooting.</p>
+        <h3 id="cider-requests">Request a track</h3>
+        <ul>
+          <li><code>!sr Never Gonna Give You Up - Rick Astley</code> searches your Apple Music storefront for a matching title and artist.</li>
+          <li><code>!sr</code> followed by an Apple Music song link selects that track. Album links must include the song ID in the <code>i</code> parameter.</li>
+          <li><code>!sr https://open.spotify.com/track/4uLU6hMCjMI75M1A2tKUQC</code> uses public Spotify metadata to find an Apple Music match. If no match is found, use an Apple Music link instead.</li>
+        </ul>
+        <p>Set permissions and cooldowns in Streamer.bot's Commands panel. To check the import without changing playback, type <code>!sr</code> alone for the usage message.</p>
       </section>
 
       <section id="ad-notifications">
@@ -418,6 +447,7 @@ Content = card;</code></pre>
         <p>For development, get the <a href="https://github.com/hitmanptz/Tools-Actions">repository</a>, install the <a href="https://dotnet.microsoft.com/download/dotnet/10.0">.NET 10 SDK</a> and run the relevant command from the repository root. Each module builds its host dependency automatically.</p>
         <pre data-label="Terminal"><code>dotnet build AdvancedTimers/AdvancedTimers.csproj -c Release
 dotnet build DuelGame/DuelGame.csproj -c Release
+dotnet build SongRequests/SongRequests.csproj -c Release
 dotnet build RaidHelper/RaidHelper.csproj -c Release</code></pre>
         <p>Look in <code>&lt;module&gt;/bin/Release/net481/</code>. For project conventions and pull requests, see <a href="../CONTRIBUTE.md">CONTRIBUTE.md</a>.</p>
         <h3 id="github-actions">Pull requests &amp; GitHub releases</h3>
@@ -427,6 +457,7 @@ dotnet build RaidHelper/RaidHelper.csproj -c Release</code></pre>
         <p>These tests use .NET 10 and exercise scheduling, delivery, persistence, channel lists and raid checks without contacting live services. They do not launch WPF or compile the inline code inside Streamer.bot.</p>
         <pre data-label="Terminal"><code>dotnet test AdvancedTimers/Tests/AdvancedTimers.Tests.csproj
 dotnet test DuelGame/Tests/DuelGame.Tests.csproj
+dotnet test SongRequests/Tests/SongRequests.Tests.csproj
 dotnet test RaidHelper/Tests/RaidHelper.Tests.csproj</code></pre>
         <h3 id="checklist">Release checklist</h3>
         <ol>
@@ -445,6 +476,7 @@ dotnet test RaidHelper/Tests/RaidHelper.Tests.csproj</code></pre>
           <tbody>
             <tr><td><code>Data\advanced_timers.json</code></td><td>Advanced Timers: timer definitions and viewer minimum. Live flags, counts and queues are not persisted.</td></tr>
             <tr><td><code>Data\duel_game.json</code></td><td>Duel Game settings and editable messages. Scores are separate persisted Streamer.bot globals.</td></tr>
+            <tr><td><code>Data\song_requests.json</code></td><td>Request switch, chat templates and a token protected by Windows for your account. Re-enter the token after changing Windows profiles.</td></tr>
             <tr><td><code>Data\actions.json</code></td><td>Streamer.bot: read by the timer editor to inspect send steps. Manage actions in Streamer.bot.</td></tr>
             <tr><td><code>Data\raid_history.json</code></td><td>StreamTools: read-only to Raid Helper.</td></tr>
             <tr><td><code>Data\raid_helper_history.json</code></td><td>Standalone Raid Helper: direction, channel ID, name, viewer count and timestamp. Replacements keep a <code>.bak</code>.</td></tr>

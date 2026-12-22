@@ -76,12 +76,17 @@ jobs:
             --generate-notes --notes-file - <<'NOTES'
           ## Installation
 
+          **Standalone actions** need no DLLs. Import `ad-notifications.sb` for Twitch ads.
+
+          **Windowed tools**
+
           Close Streamer.bot. Put `StreamToolsHost.dll` and the module DLLs you want in `dlls/`.
           Restart and add the DLLs under Settings > C# Compile Settings > Common References.
           Use Import to load the matching actions:
 
           - **Advanced Timers:** `AdvancedTimers.dll` and `advanced-timers.sb`.
           - **Duel Game:** `DuelGame.dll` and `duel-game.sb`. Run **Duel Game - Settings** to customize messages.
+          - **Song Requests:** `SongRequests.dll` and `song-requests.sb`. Run **Song Requests - Settings** for [Cider token setup](https://hitmanptz.github.io/Tools-Actions/#cider-install).
           - **Raid Helper:** `RaidHelper.dll` and **one** import: `raid-helper.sb` if StreamTools
             already records raids, otherwise `raid-helper-full.sb`.
           NOTES
